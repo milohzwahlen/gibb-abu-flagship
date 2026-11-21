@@ -1,0 +1,26 @@
+# Testing strategy
+
+Four levels, from fast and cheap to slow and risky. A feature is only "done" when it
+passed every level that applies to it.
+
+| Level | What | Where | When |
+|---|---|---|---|
+| 1. Unit tests | Pure logic in `firmware/lib/` (protocol, stick mapping, PID, watchdog, …) | PC: `pio test -e native`, and GitHub Actions | every change in `lib/` |
+| 2. Build | Both firmwares compile without errors | PC + GitHub Actions | every commit |
+| 3. Bench tests | Hardware on the table, propeller off | `docs/bench-tests.md` | every hardware feature |
+| 4. Flight tests | Real flights with a protocol | test flight protocol (planned) | after all bench tests passed |
+
+## Rules
+
+- Logic that can be separated from hardware **must** be in `lib/` and have unit tests.
+- Every new hardware feature gets a bench test entry **before** it is used in flight.
+- Unit tests document behaviour: test names say what is expected
+  (`test_watchdog_timeout`, not `test2`).
+- A failing CI on GitHub blocks flying with that firmware version.
+
+## Current coverage
+
+| Library | Tests | Status (21 Nov 2026) |
+|---|---|---|
+| `protocol` | 7 (CRC reference value, round trips, corruption, length, version/type, lost-packet counting) | passing |
+| `control` | 19 (axis mapping, pulses, incremental throttle, watchdog incl. millis overflow, PID) | passing |

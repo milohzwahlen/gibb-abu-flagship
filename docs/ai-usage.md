@@ -1,0 +1,10 @@
+# Use of AI
+
+The VA requires every aid that influenced the content to be declared. This log records
+what was created or changed with AI assistance. Add an entry for every Claude Code
+session (date, what, who checked it).
+
+| Date | Tool | What | Checked by |
+|---|---|---|---|
+| Nov 2026 | Claude (claude.ai) | Parts list and compatibility check of all components | Miloh |
+| 21 Nov 2026 | Claude (claude.ai) | Repository scaffold: CLAUDE.md, docs, platformio.ini, protocol and control libraries with unit tests, stage-0 bring-up firmware, CI workflow | Miloh (pending) |

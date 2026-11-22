@@ -1,0 +1,41 @@
+# Runs on every push and pull request:
+#   1. unit tests of the pure C++ libraries on a Linux PC
+#   2. builds both firmwares (flight + ground)
+# A red cross on GitHub means something is broken - fix it before flying.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Unit tests (native)
+        run: pio test -e native
+
+      - name: Build flight firmware
+        run: pio run -e flight
+
+      - name: Build ground station firmware
+        run: pio run -e ground

@@ -8,3 +8,4 @@ session (date, what, who checked it).
 |---|---|---|---|
 | Nov 2026 | Claude (claude.ai) | Parts list and compatibility check of all components | Miloh |
 | 21 Nov 2026 | Claude (claude.ai) | Repository scaffold: CLAUDE.md, docs, platformio.ini, protocol and control libraries with unit tests, stage-0 bring-up firmware, CI workflow | Miloh (pending) |
+| 22 Nov 2026 | Claude Code | `.gitignore`, PlatformIO version pin, progress/bench-test updates, stage-1 firmware (servo + ESC outputs) and bench tests F2/F3 | Miloh (stage 1 pending hardware test) |

@@ -130,3 +130,28 @@ known from the Caveman and is light.
   stuck on with its adhesive back), servo mounts (balsa frame, servos held with a drop of
   hot glue or double-sided tape), control horns (bought or plywood).
 - Weight budget gets easier: balsa is lighter than PLA.
+
+## ADR-010 – Servo/ESC signals with the ESP32's LEDC hardware, bench motor via serial keys
+
+*22 Nov 2026*
+
+**Decision:**
+1. The three PWM outputs (ESC D2, elevator D3, rudder D4) are generated directly with
+   the ESP32's LEDC hardware (`ledcSetup` / `ledcAttachPin` / `ledcWrite`), wrapped in a
+   tiny class `PwmOutput` (`src/flight/pwm_output.*`). 50 Hz, 14 bit (≈ 1.2 µs steps).
+   No servo library.
+2. In stage 1 (no radio yet) the motor is controlled with keys in the serial monitor.
+   The safety rules (arm first, max 30 %, every unknown key stops, command expires after
+   15 s) live in `lib/control/bench_motor.*` and are unit tested.
+
+**Why:**
+- LEDC is built into the core: no extra dependency, and the conversion µs → duty is a
+  pure function (`pulseUsToDuty`) that can be unit tested. The class is ~20 lines the
+  students can explain completely. Servo libraries hide exactly the part we want to
+  explain (how a servo pulse is made).
+- The 15 s command expiry behaves like the radio failsafe that comes in stage 2: no
+  fresh command → motor off. Pulling the USB cable is a realistic "link lost" test.
+
+**Consequences:** `PwmOutput` is reused unchanged in all later stages. The LEDC API
+changes in Arduino core 3.x (`ledcAttach`), which is one more reason to keep the platform
+pinned to 6.13.0 / core 2.0.17.

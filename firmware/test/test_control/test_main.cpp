@@ -168,8 +168,43 @@ static void test_pid_reset_clears_state() {
     TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.0f, pid.update(0.0f, 1.0f));
 }
 
+// ---------------------------------------------------------------- pulseUsToDuty
+
+static void test_duty_for_standard_pulses_at_50hz_14bit() {
+    // 50 Hz -> 20000 us period, 14 bit -> 16384 steps.
+    TEST_ASSERT_EQUAL_UINT32(819, pulseUsToDuty(1000, 20000, 14));   // 819.2
+    TEST_ASSERT_EQUAL_UINT32(1229, pulseUsToDuty(1500, 20000, 14));  // 1228.8
+    TEST_ASSERT_EQUAL_UINT32(1638, pulseUsToDuty(2000, 20000, 14));  // 1638.4
+}
+
+static void test_duty_edge_cases() {
+    TEST_ASSERT_EQUAL_UINT32(0, pulseUsToDuty(0, 20000, 14));
+    TEST_ASSERT_EQUAL_UINT32(16384, pulseUsToDuty(30000, 20000, 14));  // longer than period
+    TEST_ASSERT_EQUAL_UINT32(0, pulseUsToDuty(1500, 0, 14));           // invalid period
+}
+
+// ---------------------------------------------------------------- triangleWave
+
+static void test_triangle_wave_key_points() {
+    TEST_ASSERT_EQUAL_INT16(0, triangleWave(0, 4000));
+    TEST_ASSERT_EQUAL_INT16(500, triangleWave(500, 4000));
+    TEST_ASSERT_EQUAL_INT16(1000, triangleWave(1000, 4000));
+    TEST_ASSERT_EQUAL_INT16(0, triangleWave(2000, 4000));
+    TEST_ASSERT_EQUAL_INT16(-1000, triangleWave(3000, 4000));
+    TEST_ASSERT_EQUAL_INT16(-500, triangleWave(3500, 4000));
+}
+
+static void test_triangle_wave_repeats() {
+    TEST_ASSERT_EQUAL_INT16(triangleWave(1234, 4000), triangleWave(1234 + 3 * 4000, 4000));
+    TEST_ASSERT_EQUAL_INT16(0, triangleWave(1000, 0));  // invalid period -> neutral
+}
+
 int main() {
     UNITY_BEGIN();
+    RUN_TEST(test_duty_for_standard_pulses_at_50hz_14bit);
+    RUN_TEST(test_duty_edge_cases);
+    RUN_TEST(test_triangle_wave_key_points);
+    RUN_TEST(test_triangle_wave_repeats);
     RUN_TEST(test_axis_center_and_deadband_give_zero);
     RUN_TEST(test_axis_extremes_give_full_command);
     RUN_TEST(test_axis_is_clamped_outside_calibration);

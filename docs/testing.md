@@ -20,7 +20,8 @@ passed every level that applies to it.
 
 ## Current coverage
 
-| Library | Tests | Status (21 Nov 2026) |
+| Library | Tests | Status (22 Nov 2026) |
 |---|---|---|
 | `protocol` | 7 (CRC reference value, round trips, corruption, length, version/type, lost-packet counting) | passing |
-| `control` | 19 (axis mapping, pulses, incremental throttle, watchdog incl. millis overflow, PID) | passing |
+| `control` | 23 (axis mapping, pulses, µs → LEDC duty, triangle sweep, incremental throttle, watchdog incl. millis overflow, PID) | passing |
+| `control` / `bench_motor` | 8 (arming, throttle limit, stop on any key, line endings ignored, 15 s command expiry) | passing |

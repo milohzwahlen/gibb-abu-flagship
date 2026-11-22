@@ -50,6 +50,22 @@ uint16_t surfaceToPulseUs(int16_t command);
 // 0..1000 -> 1000..2000 us. Values outside the range are clamped.
 uint16_t throttleToPulseUs(uint16_t throttle);
 
+// The ESP32 makes these pulses with a hardware timer (the "LEDC" peripheral). It does
+// not take microseconds but a "duty" value: how many of its 2^resolutionBits counter
+// steps per period the signal stays high. Example with 50 Hz (period 20000 us) and
+// 14 bits (16384 steps): 1500 us -> 1500 / 20000 * 16384 = 1229 steps.
+// Rounded to the nearest step. Pulses longer than the period give a full duty.
+uint32_t pulseUsToDuty(uint16_t pulseUs, uint32_t periodUs, uint8_t resolutionBits);
+
+// ---------------------------------------------------------------------------------
+// Test pattern for the bench
+// ---------------------------------------------------------------------------------
+//
+// Triangle wave between -1000 and +1000, used to sweep the servos slowly back and
+// forth. Starts at 0, reaches +1000 after a quarter period, 0 after half, -1000 after
+// three quarters and 0 again after a full period.
+int16_t triangleWave(uint32_t elapsedMs, uint32_t periodMs);
+
 // ---------------------------------------------------------------------------------
 // Throttle from a self-centring stick
 // ---------------------------------------------------------------------------------

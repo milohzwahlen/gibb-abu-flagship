@@ -67,29 +67,27 @@ printed labels**, not by counting. Pins used in this project:
 
 ### Placement
 
-Put the Nano across the gap so that its pins sit in **rows c and g** (one pin row in
-row c, the other in row g), starting at **column 1**, USB connector pointing **out of
-the board** on the left. The Nano then uses columns 1–15; **columns 16 and 17 stay
-free** and become the power strips:
+Put the Nano across the gap so that its pins sit in **rows c and g** (A-row with VIN in
+row c, D-row in row g), starting at **column 1**, USB connector pointing **out of
+the board** on the left. The Nano then uses columns 1–15; **column 17** becomes the
+power strips (column 16 is partly covered by the Nano):
 
 | Strip | Used as |
 |---|---|
-| Column 16, rows a–e | **+5 V bus** (from the ESC's BEC) |
-| Column 16, rows f–j | **GND bus** |
-| Column 17 | spare |
+| Column 17, rows a–e | **+5 V bus** (from the ESC's BEC) |
+| Column 17, rows f–j | **GND bus** |
+| Column 16 | empty (covered by the Nano's PCB) |
 
-Free holes per Nano pin: rows a–b (top pin row) or h–j (bottom pin row). Rows d–f are
+Free holes per Nano pin: rows a–b (A-row) or h–j (D-row). Rows d–f are
 under the Nano.
 
-> If the free holes are not enough, use column 17 as a second GND bus and link it to
-> column 16 (f–j) with one short jumper.
 
 ### Connections
 
 | # | From | To | Cable | Purpose |
 |---|---|---|---|---|
-| 1 | ESC plug: **red** socket | +5 V bus (col 16, a–e) | M/M | BEC power |
-| 2 | ESC plug: **black/brown** socket | GND bus (col 16, f–j) | M/M | ground |
+| 1 | ESC plug: **red** socket | +5 V bus (col 17, a–e) | M/M | BEC power |
+| 2 | ESC plug: **black/brown** socket | GND bus (col 17, f–j) | M/M | ground |
 | 3 | ESC plug: **white/orange** socket | strip of pin **D2** | M/M | throttle signal |
 | 4 | strip of pin **VIN** | +5 V bus | M/M | powers the Nano |
 | 5 | strip of pin **GND** | GND bus | M/M | common ground |
@@ -163,6 +161,63 @@ The socket (F) end goes onto the joystick pin, the pin (M) end into the breadboa
 > it could damage the analog inputs.
 
 > **Never** use `VBUS` for the + rail: it carries 5 V whenever USB is plugged in.
+
+---
+
+## Exact hole plan (authoritative, 22 Nov 2026)
+
+Both boards: breadboard with column **1 on the left**, row **a at the top** (far from
+you). Nano ESP32 with **USB pointing left** out of the board, first pin in column 1,
+**A-row** (`D13 3V3 B0 A0 … VIN`) in **row c**, **D-row** (`D12 D11 … D2 GND RST RX0 TX1`)
+in **row g** (verified on the real board: VIN sits in c15). Then column = pin position counted from the USB end:
+
+| Col | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| row c (A-row) | D13 | 3V3 | B0 | A0 | A1 | A2 | A3 | A4 | A5 | A6 | A7 | VBUS | B1 | GND | VIN |
+| row g (D-row) | D12 | D11 | D10 | D9 | D8 | D7 | D6 | D5 | D4 | D3 | D2 | GND | RST | RX0 | TX1 |
+
+Free holes: a–b (A-row) and h–j (D-row). Rows d–f are under the Nano.
+
+### Ground station (400 board, top rails used)
+
+| # | From | To |
+|---|---|---|
+| 1 | a2 (3V3) | top + rail |
+| 2 | a14 (GND) | top − rail |
+| 3/4 | Joystick 1 GND / +5V | − rail / + rail (3.3 V) |
+| 5 | Joystick 1 VRx | a4 (A0) |
+| 6 | Joystick 1 VRy | a5 (A1) |
+| 7 | Joystick 1 SW | h11 (D2) |
+| 8/9 | Joystick 2 GND / +5V | − rail / + rail |
+| 10 | Joystick 2 VRy | a6 (A2) |
+| 11 | Joystick 2 VRx | a7 (A3) |
+| 12 | Joystick 2 SW | h10 (D3) |
+
+### Flagship (170 board)
+
+Column 17 a–e = +5 V bus, column 17 f–j = GND bus. Column 16 c–g is covered by the
+Nano's PCB overhang (verified on the real board), so column 16 stays empty.
+
+| # | From | To |
+|---|---|---|
+| 1 | a15 (VIN) | a17 |
+| 2 | a14 (GND) | f17 |
+| 3 | Qwiic black | b14 (GND) |
+| 4 | Qwiic red | a2 (3V3) |
+| 5 | Qwiic blue | a8 (A4, SDA) |
+| 6 | Qwiic yellow | a9 (A5, SCL) |
+| 7 | Qwiic plug | IMU → BMP581 → GPS |
+| 8 | ESC signal | h11 (D2) |
+| 9 | ESC red | b17 |
+| 10 | ESC black | g17 |
+| 11 | Elevator servo orange | h10 (D3) |
+| 12 | Elevator servo red | c17 |
+| 13 | Elevator servo brown | h17 |
+| 14 | Rudder servo orange | h9 (D4) |
+| 15 | Rudder servo red | d17 |
+| 16 | Rudder servo brown | i17 |
+
+Spare: e17 (+5 V), j17 (GND), column 16. Nothing ever in column 12 (VBUS).
 
 ---
 

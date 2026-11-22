@@ -33,7 +33,7 @@ result and date in the table at the end.
 
 ## F1 – Flagship: board and sensors (USB power only)
 
-**Wiring:** only the Nano and the Qwiic chain (rows 12–16 in `wiring.md`). ESC, servos
+**Wiring:** only the Nano and the Qwiic chain (flagship hole plan #2–7 in `wiring.md`). ESC, servos
 and battery **not** connected.
 **Upload:** `pio run -e flight -t upload` (Nano of the flagship connected).
 
@@ -71,5 +71,5 @@ and battery **not** connected.
 
 | Date | Test | Result | Notes |
 |---|---|---|---|
-| | G1 | | |
-| | F1 | | |
+| 22 Nov 2026 | G1 | **passed** | All 4 axes about −1000 … +1000, 0 at rest; both buttons show `PRESSED`. Tested by Miloh. |
+| 22 Nov 2026 | F1 | **passed** | 0x42 (GPS), 0x47 (baro), 0x6B (IMU) all `found`. USB power only. Tested by Miloh. |

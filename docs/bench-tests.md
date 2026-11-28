@@ -170,5 +170,6 @@ unplugging USB.
 |---|---|---|---|
 | 22 Nov 2026 | G1 | **passed** | All 4 axes about −1000 … +1000, 0 at rest; both buttons show `PRESSED`. Tested by Miloh. |
 | 22 Nov 2026 | F1 | **passed** | 0x42 (GPS), 0x47 (baro), 0x6B (IMU) all `found`. USB power only. Tested by Miloh. |
-| | F2 | | |
-| | F3 | | |
+| 28 Nov 2026 | F2 part A (USB) | **passed** | ESC beeps "dö dö dö döööö" on battery connect; both servos sweep 1000–2000 us in opposite directions, `c`/`s` work, `start #0 (brownouts 0)` over ~95 s of logged sweep. Tested by Miloh. |
+| 28 Nov 2026 | F2 part B (battery only) | **passed** | ~2 min on battery only, no fast blink seen; after plugging USB the first status line shows `up 119 s`, `start #0 (brownouts 0)` → no restart. Tested by Miloh. |
+| 28 Nov 2026 | F3 | **passed** | Arming, throttle 10/20/30 %, stop on space, 15 s timeout and USB-pull stop all as described. Motor first turned clockwise seen from the front; two motor–ESC wires swapped → now **counter-clockwise seen from the front** (correct for a tractor propeller). Tested by Miloh. |

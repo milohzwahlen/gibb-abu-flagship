@@ -20,4 +20,16 @@ constexpr uint8_t kPinButtonArm = D3;   // joystick 2 button: arm / motor kill
 
 constexpr uint32_t kSerialBaud = 115200;
 
+// Stick directions. If a stick works the wrong way round (e.g. throttle goes DOWN when
+// you push the stick up), set its value to true. Checked in bench test L1.
+constexpr bool kInvertRudderStick = false;
+constexpr bool kInvertElevatorStick = false;
+constexpr bool kInvertThrottleStick = false;
+
+// Time from 0 to full throttle with the throttle stick fully pushed (ADR-006).
+constexpr uint32_t kThrottleFullScaleMs = 2000;
+
+// The link counts as LOST on the ground when no telemetry arrived for this long.
+constexpr uint32_t kTelemetryTimeoutMs = 1000;
+
 }  // namespace flagship::ground

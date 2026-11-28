@@ -21,6 +21,15 @@ namespace flagship::protocol {
 // so an old firmware on one board cannot misinterpret data from a newer one.
 constexpr uint8_t kVersion = 1;
 
+// Wi-Fi channel (1..13) used by both boards. They must be on the same channel to hear
+// each other. If a range test shows a lot of interference (e.g. a busy Wi-Fi network
+// on channel 1), try 6 or 11 - and change it here, so both firmwares get it.
+constexpr uint8_t kRadioChannel = 1;
+
+// Send rates.
+constexpr uint32_t kControlIntervalMs = 20;     // 50 packets per second
+constexpr uint32_t kTelemetryIntervalMs = 100;  // 10 packets per second
+
 enum class MessageType : uint8_t {
     Control = 1,    // ground -> flagship, sent ~50 times per second
     Telemetry = 2,  // flagship -> ground, sent ~10 times per second
@@ -30,6 +39,14 @@ enum class MessageType : uint8_t {
 enum ControlFlags : uint8_t {
     kFlagArmed = 1u << 0,          // motor may run; when cleared, throttle is forced to 0
     kFlagStabilisation = 1u << 1,  // automatic stabilisation on/off (for the comparison flights)
+};
+
+// Bit flags in TelemetryPacket::flags: what the flagship is actually doing.
+enum TelemetryFlags : uint8_t {
+    kTelemetryArmed = 1u << 0,          // echo: ground station says armed
+    kTelemetryStabilisation = 1u << 1,  // echo: stabilisation requested
+    kTelemetryMotorEnabled = 1u << 2,   // interlock released (armed with throttle 0 seen)
+    kTelemetryFailsafe = 1u << 3,       // no control packet for kLinkTimeoutMs
 };
 
 // The packets are "packed": no padding bytes between fields, so the byte layout is

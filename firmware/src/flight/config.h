@@ -34,9 +34,9 @@ constexpr uint32_t kLinkTimeoutMs = 500;
 
 constexpr uint32_t kSerialBaud = 115200;
 
-// Stage 1 bench test pattern
-constexpr uint32_t kBootCentreMs = 3000;      // after a (re)start: surfaces centred this long
-constexpr uint32_t kSweepPeriodMs = 4000;     // one full servo sweep -1000 .. +1000 .. -1000
-constexpr uint32_t kBenchThrottleHoldMs = 15000;  // motor stops if no key for this long
+// Servo directions. A servo can be mounted either way round; if a control surface moves
+// the wrong way, set its value to true (checked when the servos are built into the plane).
+constexpr bool kReverseElevator = false;
+constexpr bool kReverseRudder = false;
 
 }  // namespace flagship::flight

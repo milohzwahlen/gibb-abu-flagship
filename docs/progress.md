@@ -3,11 +3,11 @@
 Living status of the project. **Update at the end of every work session.** The next
 session (human or Claude) starts by reading this file.
 
-## Status – 22 Nov 2026
+## Status – 28 Nov 2026
 
-Ground station and flagship sensors work on real hardware (G1, F1 passed). Build
-toolchain pinned. Stage-1 firmware (servo + ESC outputs) is written and unit tested,
-**not yet tested on hardware** – next is wiring part C and bench tests F2/F3.
+Stages 0 and 1 work on real hardware (G1, F1, F2, F3 passed). Stage-2 firmware (radio
+link, failsafe, link statistics) is written and unit tested, **not yet tested on
+hardware** – next is bench test L1.
 
 ### Done
 
@@ -29,13 +29,18 @@ toolchain pinned. Stage-1 firmware (servo + ESC outputs) is written and unit tes
 - Stage-1 flight firmware (ADR-010): PWM outputs via LEDC (`src/flight/pwm_output.*`),
   servo sweep test pattern, motor from serial keys with safety rules
   (`lib/control/bench_motor.*`), start/brownout counter in flash. Bench tests F2, F3
-  written (`bench-tests.md`).
+  written (`bench-tests.md`). To repeat F2/F3, check out commit `88068d4` (stage 1);
+  the current firmware no longer has the serial motor keys.
+- Stage-2 firmware (ADR-011): ESP-NOW broadcast (`src/common/radio.*`), ground station
+  sends sticks 50 Hz and prints a CSV line per second, flagship with failsafe + motor
+  interlock (`lib/control/link.*`), telemetry 10 Hz with RSSI and packet loss, ground
+  input logic (`lib/control/ground_controls.*`). Bench test L1 written.
 
 ### Verified
 
 | What | How | Result |
 |---|---|---|
-| Unit tests (38) | `pio test -e native` | all passing |
+| Unit tests (57) | `pio test -e native` | all passing |
 | Flight + ground firmware compile | `pio run` with espressif32 6.13.0 | both SUCCESS; flash ~10 %, RAM ~10 % |
 | **G1** ground station: joysticks + buttons | real hardware, Miloh, 22 Nov 2026 | **passed** – all axes −1000 … +1000, 0 at rest, both buttons |
 | **F1** flagship: board + I2C sensors | real hardware, Miloh, 22 Nov 2026 | **passed** – 0x42, 0x47, 0x6B found |
@@ -44,8 +49,10 @@ toolchain pinned. Stage-1 firmware (servo + ESC outputs) is written and unit tes
 
 ### Next steps
 
-1. Stage 2: radio link ground → flagship with failsafe and link statistics, bench
-   test L1.
+1. Upload stage 2 to both boards and run bench test **L1** (sticks → servos, arm/kill,
+   failsafe, interlock). **Propeller off.**
+2. Then range tests **L2** (≥ 5 measurements, CSV from the ground station monitor).
+3. Stage 3: sensors (attitude, altitude, GPS) into the telemetry.
 3. Report results → Claude Code updates this file and starts stage 2 (radio link).
 
 ### Open questions / risks
@@ -66,7 +73,7 @@ toolchain pinned. Stage-1 firmware (servo + ESC outputs) is written and unit tes
 |---|---|---|
 | 0 | Bring-up: banner, LED, I2C scan, joystick readout | **done** – G1, F1 passed on hardware |
 | 1 | Servo + ESC outputs on the flagship (local test pattern) | **done** – F2, F3 passed on hardware |
-| 2 | Radio link ground → flagship, failsafe, link statistics | planned |
+| 2 | Radio link ground → flagship, failsafe, link statistics | code ready, unit tested, **untested on hardware** |
 | 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | planned |
 | 4 | Stabilisation (PID), on/off from the ground | planned |
 | 5 | Telemetry logging to CSV on the laptop, plots | planned |
@@ -78,4 +85,4 @@ toolchain pinned. Stage-1 firmware (servo + ESC outputs) is written and unit tes
 | 21 Nov 2026 | Claude (claude.ai) | Scaffold created, tests and compile verified (see above) |
 | 21 Nov 2026 | Claude (claude.ai) | No 3D printing (ADR-009), Linux dev setup with udev rules |
 | 22 Nov 2026 | Claude Code + Miloh | G1/F1 passed, exact hole plan, `.gitignore`, platform pinned to 6.13.0, stage 1 started |
-| 28 Nov 2026 | Claude Code + Miloh | F2 and F3 passed, motor direction reversed; stage 2 started |
+| 28 Nov 2026 | Claude Code + Miloh | F2 and F3 passed, motor direction reversed; stage 2 written (untested on hardware) |

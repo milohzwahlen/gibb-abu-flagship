@@ -155,3 +155,39 @@ known from the Caveman and is light.
 **Consequences:** `PwmOutput` is reused unchanged in all later stages. The LEDC API
 changes in Arduino core 3.x (`ledcAttach`), which is one more reason to keep the platform
 pinned to 6.13.0 / core 2.0.17.
+
+## ADR-011 – Radio link: ESP-NOW broadcast, failsafe and motor interlock
+
+*28 Nov 2026*
+
+**Decision:**
+1. Both boards send ESP-NOW **broadcasts** on a fixed Wi-Fi channel
+   (`protocol::kRadioChannel` = 1). No MAC addresses are configured ("no pairing").
+   Foreign packets are dropped by the checks in `protocol::decode()` (length, version,
+   type, CRC-16).
+2. Control 50 Hz ground → flagship, telemetry 10 Hz flagship → ground.
+3. Failsafe on the flagship (`control::FlightControl`): no valid control packet for
+   500 ms → throttle 0, surfaces neutral. Also the state after power-up.
+4. Motor interlock: the motor is enabled only after a packet with *armed* **and**
+   throttle 0 – after power-up and after every disarm. A short link loss does not need
+   a new arming: when the link returns, the motor continues with the received throttle.
+5. The ground station holds the throttle at 0 while disarmed, so arming always starts
+   at 0. The arm button toggles arm / disarm (disarm = motor kill).
+6. RSSI is measured with Wi-Fi promiscuous mode (ESP-NOW frames are recognised by
+   Espressif's vendor ID), because the ESP-NOW receive callback of Arduino core 2.0.x
+   does not report it.
+
+**Why:**
+- Broadcast means no MAC addresses to copy between boards and no automatic re-sending:
+  for control, the next fresh packet is better than a late repetition, and the range
+  tests measure the real packet loss (unicast would hide loss behind retries).
+- Neutral surfaces are the simplest safe glide for a stable high-wing with dihedral.
+  "Stabilised glide" can replace it in stage 4.
+- Resuming after a short loss matters in the air: forcing a re-arm after a 1 s dropout
+  would mean a dead-stick landing for no reason. The interlock still prevents the
+  dangerous case (motor starting at high throttle after a restart on the ground).
+
+**Risks:** another ESP-NOW device sending exactly our packet format on the same channel
+(practically impossible). If a busy Wi-Fi network shares channel 1, change the channel
+in `protocol.h` (both boards).
+

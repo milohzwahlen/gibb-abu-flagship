@@ -154,11 +154,69 @@ unplugging USB.
   the three motor–ESC wires (plugs, no soldering) before the propeller goes on.
 - The Nano restarts when the motor starts (`start #` goes up) → note it, tell Claude Code.
 
+## L1 – Radio link: sticks move the servos, failsafe (**propeller off**)
+
+**Prerequisite:** G1, F2, F3 passed. Flagship fully wired (part C), **propeller off**,
+motor taped to the table. Servo horns on, pushrods not connected.
+
+**Upload (one board at a time on USB, so the right board gets the right firmware):**
+1. Flagship: connect the **battery first**, then USB → `pio run -e flight -t upload`.
+   Then unplug USB (battery stays). The flagship LED now blinks **fast** = failsafe,
+   because there is no ground station yet. Servos stay in the centre, motor off.
+2. Ground station: plug USB → `pio run -e ground -t upload`, then `pio device monitor`.
+   **Do not touch the sticks** for the first second (centre calibration).
+
+**Procedure and expected result** (boards about 1 m apart):
+1. Monitor shows `radio: ESP-NOW ready on channel 1, my MAC ...`, then once per second
+   a CSV line (the header is repeated every 30 lines):
+   ```
+   time_s,link,ctrl_rssi_dbm,ctrl_lost,tlm_rssi_dbm,tlm_rx,tlm_lost,armed,stab,cmd_elev,...
+   12,OK,-38,0,-40,10,0,0,0,0,0,0,0,0,0,0,0
+   ```
+   - `link OK`, `ctrl_rssi_dbm` and `tlm_rssi_dbm` about −30 … −60, `tlm_rx` 10,
+     `ctrl_lost` and `tlm_lost` 0 (1–2 now and then is fine).
+   - Flagship LED blinks **slowly** = link OK, motor off. Ground LED is **on**.
+2. Move joystick 1: the servos follow. `cmd_elev`/`cmd_rud` (sent) and
+   `out_elev`/`out_rud` (what the flagship really outputs) show the same values.
+   Write down: stick right → rudder servo turns which way? Stick up → elevator servo?
+3. *Disarmed throttle:* push joystick 2 up. `cmd_thr` stays **0**, motor does not move.
+4. *Arm:* press joystick 2 down → `> ARMED`, `armed 1`, `motor_enabled 1`, flagship LED
+   **on**. Push joystick 2 up for a moment → `cmd_thr` rises, motor starts. Release the
+   stick → throttle **stays**. Pull it down → throttle goes back to 0.
+5. *Kill:* throttle at about 200, press joystick 2 → `> DISARMED`, motor stops at once.
+6. *Stabilisation switch:* press joystick 1 → `> stabilisation ON`, `stab 1`; press
+   again → OFF. (Nothing else happens yet – stabilisation comes in stage 4.)
+7. *Failsafe:* arm, throttle about 200, hold joystick 1 in a corner (servos deflected).
+   **Unplug the ground station's USB.** Within half a second: motor stops, both servos
+   go to the centre, flagship LED blinks **fast**.
+   Plug USB back in (don't touch the sticks – calibration), open the monitor:
+   `link OK` again, `armed 0`, motor stays off, servos follow the sticks again.
+8. *Interlock:* arm, throttle about 200 (motor runs). Unplug the **flagship battery**,
+   wait 3 s, plug it in again. The flagship restarts and gets the link back, but the
+   motor must **not** start: `motor_enabled 0` while `armed 1`. Pull the throttle to 0
+   → `motor_enabled 1`; now throttle up works again.
+
+**Pass:** all steps as described, `ctrl_lost`/`tlm_lost` mostly 0 at 1 m.
+
+**If it fails:**
+- `link LOST` all the time → check for `radio: ... FAILED` on the monitor. Are both
+  boards on the stage-2 firmware? (Stage 0/1 on the flagship does not answer.) To see
+  the flagship's own output, plug it into USB (after the battery) and open its monitor:
+  it should print `link OK` and `rx 50/s`.
+- `link OK` but `ctrl_rssi_dbm` / `tlm_rssi_dbm` always 0 → link works, only the RSSI
+  measurement does not. Note it and tell Claude Code (needed for the range tests).
+- Throttle goes **down** when you push joystick 2 up → set `kInvertThrottleStick = true`
+  in `src/ground/config.h`, upload the ground station again. Same for the other sticks.
+- A servo moves the "wrong" way → just note it. The direction is set when the servos
+  are built into the plane (`kReverseElevator` / `kReverseRudder` in
+  `src/flight/config.h`).
+- Motor does not stop in step 7 → **unplug the battery immediately** and tell Claude
+  Code. Do not continue.
+
 ## Planned tests (written when the firmware stage exists)
 
 | ID | Test | Firmware stage |
 |---|---|---|
-| L1 | Radio link: sticks move the servos, failsafe when the ground station is switched off | stage 2 |
 | L2 | Range test on the ground (≥ 5 measurements) | stage 2 |
 | S1 | Sensor readout: attitude, altitude, GPS fix outdoors | stage 3 |
 | S2 | Stabilisation on the bench: tilt the plane by hand, surfaces counter-steer | stage 4 |
@@ -173,3 +231,4 @@ unplugging USB.
 | 28 Nov 2026 | F2 part A (USB) | **passed** | ESC beeps "dö dö dö döööö" on battery connect; both servos sweep 1000–2000 us in opposite directions, `c`/`s` work, `start #0 (brownouts 0)` over ~95 s of logged sweep. Tested by Miloh. |
 | 28 Nov 2026 | F2 part B (battery only) | **passed** | ~2 min on battery only, no fast blink seen; after plugging USB the first status line shows `up 119 s`, `start #0 (brownouts 0)` → no restart. Tested by Miloh. |
 | 28 Nov 2026 | F3 | **passed** | Arming, throttle 10/20/30 %, stop on space, 15 s timeout and USB-pull stop all as described. Motor first turned clockwise seen from the front; two motor–ESC wires swapped → now **counter-clockwise seen from the front** (correct for a tractor propeller). Tested by Miloh. |
+| | L1 | | |

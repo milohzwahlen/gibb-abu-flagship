@@ -57,8 +57,10 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 1. Range test version 1 done (29 Nov): reliable control (< 10 % loss) up to ~75 m in
    line of sight, telemetry breaks off at ~100 m. Too short for comfortable flying.
    Proposal: ESP-NOW long-range mode + ground station away from the laptop, then range
-   test version 2 (VA: "≥ 5 tests per version"). Still to fill in `range-tests.md`:
-   place, weather, `limit` distance, interference source texts.
+   test version 2 (VA: "≥ 5 tests per version"). Limit v1: 119 m. Still to fill in
+   `range-tests.md`: place, weather, interference source texts.
+   Note: the flagship was tested inside the fuselage **behind 3D-printed parts** – this
+   contradicts ADR-009 (no 3D printing). Clarify with Miloh and update ADR-009.
 2. Stage 3: sensors (attitude, altitude, GPS) into the telemetry.
 
 ### Open questions / risks

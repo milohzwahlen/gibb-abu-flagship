@@ -17,8 +17,8 @@ Raw logs are stored in `data/range-tests/`. The tables below are generated with
 | Weather | |
 | Firmware (git commit) | `1cb044d` (stage 2, packet format v2) |
 | Radio channel | 1 (`protocol::kRadioChannel`) |
-| Ground station | Nano ESP32 on the laptop's USB, height above ground: ~1 m |
-| Flagship | Nano ESP32 on battery, height ~1 m (T2: on the ground), propeller off, **disarmed** |
+| Ground station | Nano ESP32 on the laptop's USB, **inside a cardboard box** (like the final controller housing), height above ground: ~1 m |
+| Flagship | Nano ESP32 on battery, **already built into the fuselage, behind 3D-printed parts** (realistic installation), height ~1 m (T2: on the ground), propeller off, **disarmed** |
 | How distance was measured | Google Earth ruler tool: stations = landmarks at known distance from the ground station spot (list below) |
 | People | Miloh (laptop, marks), Ben (carries the flagship) |
 
@@ -100,7 +100,7 @@ the conditions (place, weather, battery) are the same for all tests at that dist
 | 3 Body | 50 m (75 m: 12 %) | 100 m (31 s) |
 | 4 Orientation | 100 m (all stations < 10 %) | 100 m (2 s) |
 | 5 Wi-Fi | 50 m (75 m: 14 %) | 75 m (16 s) |
-| Limit (T1 position) | – | `limit` mark after 125 m: distance from Google Earth: … m |
+| Limit (T1 position) | – | `limit` mark: **119 m** (Google Earth); there 25 % control loss, 97 % telemetry loss |
 
 ## Observations (draft by Claude Code, 29 Nov 2026 – check, then rewrite in your own words)
 
@@ -121,6 +121,10 @@ the conditions (place, weather, battery) are the same for all tests at that dist
 4. **Board on its edge (T4) is better than flat (T1) from 75 m on.** The PCB antenna of
    the Nano ESP32 does not send equally in all directions. Consequence: mount the board
    on its edge in the fuselage? (Verify with a repeat test.)
+7. The test was done in the **real installation** (flagship board inside the fuselage
+   behind 3D-printed parts, ground station in its cardboard box). The numbers are
+   therefore realistic for flying, but part of the loss compared with "open boards"
+   may come from the housings – a free-board reference was not measured.
 5. Near the limit the values jump a lot between neighbouring positions (reflections,
    "multipath"), so single measurements at 100–125 m are uncertain.
 6. At 10 m the RSSI is already about −63 dBm (−30 dBm at 1 m on the table): body,

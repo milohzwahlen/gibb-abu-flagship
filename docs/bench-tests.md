@@ -299,9 +299,11 @@ Unplug and re-plug the flagship battery, then **do not move the plane for 2 s**
 (gyroscope calibration). Then plug the flagship's USB and run `pio device monitor`.
 Once per second:
 ```
-start #12 brownouts 0 | up 35 s | link OK rssi -30 rx 50 lost 0 | motor off | imu ok roll +0.4 pitch -1.2 p +0.0 q -0.1 r +0.0 | baro ok alt +0.03 m | gps ok fix 0 sat 0 --- spd 0.0 m/s home 0.0 m
+start #12 brownouts 0 | up 35 s | link OK rssi -30 rx 50 lost 0 | motor off | imu ok roll +0.4 pitch -1.2 p +0.0 q -0.1 r +0.0 | baro ok alt +0.03 m | gps ok msg   170 fix 0 sat 0 --- spd 0.0 m/s home 0.0 m
 ```
-`imu`, `baro`, `gps` must say `ok` (`cal` for the first seconds is fine; `MISSING` =
+`gps ok msg 123` – `msg` counts the position messages from the GPS and must rise by
+about 5 per second, even indoors without satellites (stays 0 → the GPS sends
+nothing, check the Qwiic cable). `imu`, `baro`, `gps` must say `ok` (`cal` for the first seconds is fine; `MISSING` =
 sensor not found → check its Qwiic cable).
 
 **Procedure and expected result:**
@@ -311,8 +313,11 @@ sensor not found → check its Qwiic cable).
    near 0. While lifting, `q` is **positive**.
 3. *Right wing down:* tilt the plane so the right wing (seen from behind) goes down by
    about 30°. `roll` about **+30**, `pitch` near 0. While tilting, `p` is **positive**.
-4. *Turn right:* turn the plane on the table so the nose moves to the right. While
-   turning, `r` is **positive**; roll and pitch stay near 0.
+4. *Turn right (yaw):* the plane stays lying flat on the table, wings level. Turn it
+   like a turntable / compass needle around the vertical axis, so the nose moves to
+   the right and the tail to the left (seen from above). This is **not** the same as
+   step 3: there the wing goes down, here nothing tilts. While turning, `r` is
+   **positive**; roll and pitch stay near 0.
 5. *Drift:* leave the plane still for 1 minute. `roll` / `pitch` change by less than 1°.
 6. *Altitude:* `alt` near 0 (±0.3 m). Lift the plane from the floor to above your head
    (~2 m) and hold for 5 s → `alt` about **+2**. Back on the floor → about 0.
@@ -338,6 +343,7 @@ sensor not found → check its Qwiic cable).
   re-plug the battery and keep it still.
 - `alt` jumps by more than ±0.5 m at rest → note it (wind on the sensor? cover the
   barometer's hole loosely with foam – never airtight).
+- Indoors `sat 0` is normal: GPS signals barely get through roofs and walls.
 - No GPS fix after 10 minutes outside → is the GPS antenna (ceramic square) facing up,
   and nothing metal / carbon / battery on top of it?
 
@@ -372,4 +378,6 @@ Everything is collected automatically by the ground station. For every flight da
 | 28 Nov 2026 | F3 | **passed** | Arming, throttle 10/20/30 %, stop on space, 15 s timeout and USB-pull stop all as described. Motor first turned clockwise seen from the front; two motor–ESC wires swapped → now **counter-clockwise seen from the front** (correct for a tractor propeller). Tested by Miloh. |
 | 29 Nov 2026 | L1 | **passed** (all 8 steps, Miloh) | At ~1 m: `link OK` the whole time, RSSI −25 … −51 dBm both ways, loss 0–1 packets/s, `tlm_rx` 9–10/s. Sticks → servos (`cmd_*` = `out_*`), throttle held at 0 while disarmed, arm/kill and incremental throttle work, throttle direction correct (no inversion). Step 6: stab toggles ON/OFF (`stab` 1/0). Step 7 failsafe passed per Miloh. Step 8 interlock: after the flagship restart `armed 1`, `cmd_thr 247…1000` but `motor_enabled 0`, `out_thr 0` → motor stayed off; released by disarm + arm. Flagship restart took ~8 s of `LOST` (battery off ~3 s + boot incl. 2 s serial wait). Servo directions (stick → servo horn, seen from above, cable from below): elevator stick up → servo left, down → right; rudder stick left → left, right → right. |
 | 29 Nov 2026 | L2 (v1) | done | 6 stations 10–125 m × T1–T5. Control < 10 % loss up to 75 m (T1), telemetry lost from ~100 m. Details: `range-tests.md`. Miloh + Ben. |
-| | S1 | | |
+| 29 Nov 2026 | S1 steps 1–3, 5, 6 | **passed** (indoors, Miloh) | Housing on the desk, battery + USB. Step 1 level: roll +0.9, pitch +0.6 → trim values set. Step 2 nose up ~30°: pitch +24…+28, q +22 while lifting, roll stays < 2°. Step 3 right wing down ~30°: roll +29…+31, p +19 while tilting, pitch < 1°. → `kImuAxes` default is correct. Step 5: roll/pitch constant to 0.1° over 5 min (gyro bias good). Step 6 with ~20 cm instead of 2 m: alt rises ~+0.15…0.17 m; at rest the reading slowly drifts −0.2 m in 5 min (weather, pressure falling before rain) – taken out by zeroing on arm. |
+| 29 Nov 2026 | S1 step 7 | open | Indoors (ground floor) 5 min: `fix 0 sat 0` – expected without sky view; repeat outside. Firmware now shows `msg` count to prove the GPS is sending. |
+| | S1 steps 4, 8, 9 | open | Step 4 (yaw) explained better; steps 8, 9 not done yet. |

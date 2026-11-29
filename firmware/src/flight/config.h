@@ -32,13 +32,16 @@ constexpr uint8_t kI2cAddressBaro = 0x47;  // SparkFun BMP581
 constexpr uint8_t kI2cAddressImu = 0x6B;   // SparkFun LSM6DSV16X
 
 // How the IMU board sits in the plane (see lib/control/src/attitude.h, AxisMap).
-// Default: board flat, chip up, sensor X arrow to the nose. Checked in bench test S1.
+// Default: board flat, chip up, sensor X arrow to the nose. Confirmed in bench test S1
+// (29 Nov 2026): nose up -> pitch + and q +, right wing down -> roll + and p +.
 constexpr control::AxisMap kImuAxes{/*forward=*/1, /*right=*/-2, /*down=*/-3};
 
 // Mounting error of the IMU: the angles shown with the plane standing level (bench test
 // S1) are subtracted. Example: S1 shows pitch +3.5 with the plane level -> 3.5f.
-constexpr float kRollTrimDeg = 0.0f;
-constexpr float kPitchTrimDeg = 0.0f;
+// Measured in S1 on 29 Nov 2026 with the housing lying on the desk. Check again once the
+// housing is built into the fuselage (the fuselage's level is what counts).
+constexpr float kRollTrimDeg = 0.9f;
+constexpr float kPitchTrimDeg = 0.6f;
 
 // Failsafe: motor off if no valid control packet arrived for this long.
 constexpr uint32_t kLinkTimeoutMs = 500;

@@ -158,6 +158,7 @@ void Sensors::updateGps(uint32_t nowMs) {
     if (!gps.getPVT()) {
         return;  // no new position yet (with autoPVT this does not wait)
     }
+    ++data_.gpsMessages;
     data_.gpsFixType = gps.getFixType();
     data_.gpsSatellites = gps.getSIV();
     data_.latitudeE7 = gps.getLatitude();

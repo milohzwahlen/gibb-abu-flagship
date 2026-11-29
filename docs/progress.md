@@ -42,7 +42,11 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
   complementary filter + gyro bias (`lib/control/attitude.*`), barometric altitude,
   GPS distance and home (`lib/control/navigation.*`), telemetry v3, 10 Hz `T,` flight
   log lines on the ground station, no serial wait at boot (faster restart). Bench test
-  S1 written. **Untested on hardware.**
+  S1 written. **S1 partly passed (29 Nov, indoors):** attitude signs, trim, drift,
+  barometer work on hardware. GPS fix, yaw sign, arming reset and ground flight log
+  still untested.
+- After S1 (29 Nov): trim roll 0.9° / pitch 0.6° set (housing on desk, re-check in the
+  fuselage), GPS message counter `msg` in the status line. **Untested on hardware.**
 
 ### Verified
 
@@ -55,6 +59,7 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | **F2** servos on BEC power, Nano stable at 5 V VIN | real hardware, Miloh, 28 Nov 2026 | **passed** – with USB and 2 min battery only, brownouts 0 |
 | **F3** ESC arming + throttle, propeller off | real hardware, Miloh, 28 Nov 2026 | **passed** – motor reversed (2 wires swapped), now CCW seen from front |
 | **L1** radio link, arm/kill, failsafe | real hardware, Miloh, 29 Nov 2026 | **passed** – RSSI −25 … −51 dBm at 1 m, loss 0–1/s, failsafe and interlock work |
+| **S1** sensors (steps 1–3, 5, 6) | real hardware indoors, Miloh, 29 Nov 2026 | **passed** – pitch/roll signs correct, `kImuAxes` default kept, no drift in 5 min, baro reacts to 20 cm |
 | **L2** range test v1 (5 tests × 6 stations) | field, Miloh + Ben, 29 Nov 2026 | done – control < 10 % loss up to 75 m (T1), telemetry lost from ~100 m; `range-tests.md` |
 
 ### Next steps
@@ -63,9 +68,10 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
    in every situation, limit 119 m. **No further range tests, no long-range mode**
    (ADR-013): flights stay within 50 m. Still to write in `range-tests.md`: the
    interference source texts and the conclusion in the students' own words.
-2. Stage 3 written (29 Nov, **untested on hardware**): upload to both boards (packet
-   format v3), run bench test **S1** (attitude signs, trim, altitude, GPS fix, flight
-   log lines). Then set `kImuAxes` / trim values from S1.
+2. Stage 3: S1 steps 1–3, 5, 6 passed. Flash the flagship again (trim + `msg`
+   counter), then the rest of **S1**: step 4 (yaw sign), step 7 GPS fix **outside**,
+   step 8 (arming resets alt/home), step 9 (`T,` lines on the ground station). Re-check
+   the trim once the housing sits in the fuselage.
 3. Stage 4: stabilisation (PID) on/off from the ground.
 
 ### Open questions / risks

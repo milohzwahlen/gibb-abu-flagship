@@ -34,6 +34,10 @@ struct SensorData {
     int32_t longitudeE7 = 0;
     float groundSpeedMS = 0.0f;
     float distanceFromHomeM = 0.0f;
+    // Number of position messages received from the GPS since power-up. Tells "GPS
+    // talks, but sees no satellites" (count rises, sat 0) apart from "GPS sends
+    // nothing" (count stays 0).
+    uint32_t gpsMessages = 0;
 };
 
 class Sensors {

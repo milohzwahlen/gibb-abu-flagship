@@ -138,7 +138,7 @@ void printStatus(uint32_t now, const FlightOutputs& out) {
                   "motor %-10s | "
                   "imu %s roll %+6.1f pitch %+6.1f p %+6.1f q %+6.1f r %+6.1f | "
                   "baro %s alt %+6.2f m | "
-                  "gps %s fix %u sat %2u %s spd %4.1f m/s home %6.1f m\n",
+                  "gps %s msg %5lu fix %u sat %2u %s spd %4.1f m/s home %6.1f m\n",
                   static_cast<unsigned long>(bootCount),
                   static_cast<unsigned long>(brownoutCount),
                   static_cast<unsigned long>(now / 1000),
@@ -147,7 +147,8 @@ void printStatus(uint32_t now, const FlightOutputs& out) {
                   out.motorEnabled ? "enabled" : (lastArmed ? "WAIT THR 0" : "off"),
                   d.imuOk ? "ok" : (sensors.imuPresent() ? "cal" : "MISSING"), d.rollDeg,
                   d.pitchDeg, d.ratesDps.x, d.ratesDps.y, d.ratesDps.z,
-                  d.baroOk ? "ok" : (sensors.baroPresent() ? "cal" : "MISSING"), d.altitudeM, sensors.gpsPresent() ? "ok" : "MISSING", d.gpsFixType,
+                  d.baroOk ? "ok" : (sensors.baroPresent() ? "cal" : "MISSING"), d.altitudeM, sensors.gpsPresent() ? "ok" : "MISSING",
+                  static_cast<unsigned long>(d.gpsMessages), d.gpsFixType,
                   d.gpsSatellites, d.gpsFix ? "FIX" : "---",
                   d.groundSpeedMS, d.distanceFromHomeM);
 }

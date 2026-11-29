@@ -1,4 +1,4 @@
-// Ground station firmware - STAGE 2: radio link.
+// Ground station firmware - STAGE 3: radio link + flight log.
 //
 // What it does:
 //   1. at start-up it measures the rest position (centre) of every stick axis
@@ -8,6 +8,9 @@
 //   4. once per second prints one CSV line with the link statistics (for range tests)
 //   5. range test marks: type a text in the serial monitor and press Enter (e.g. "50m")
 //      -> a line "# mark,<time_s>,50m" appears in the log (see tools/range_summary.py)
+//   6. FLIGHT LOG: every telemetry packet (10 per second) as one line starting with "T,"
+//      (attitude, rates, altitude, GPS, link, commands and outputs). Record with
+//      `pio device monitor -f log2file` - everything is collected automatically.
 //
 // Controls (ADR-006):
 //   joystick 1 (right): left/right = rudder, up/down = elevator, press = stabilisation
@@ -59,6 +62,7 @@ portMUX_TYPE shared = portMUX_INITIALIZER_UNLOCKED;
 protocol::TelemetryPacket lastTelemetry{};
 uint32_t lastTelemetryMs = 0;
 bool telemetryEverReceived = false;
+uint32_t telemetryCount = 0;  // increases with every valid telemetry packet
 LinkStats telemetryStats;
 
 void onRadioPacket(const uint8_t* data, int length) {
@@ -71,6 +75,7 @@ void onRadioPacket(const uint8_t* data, int length) {
     lastTelemetry = packet;
     lastTelemetryMs = now;
     telemetryEverReceived = true;
+    ++telemetryCount;
     telemetryStats.onPacket(packet.header.sequence);
     portEXIT_CRITICAL(&shared);
 }
@@ -115,11 +120,37 @@ constexpr const char* kCsvHeader =
     "time_s,link,ctrl_rssi_dbm,ctrl_rx,ctrl_lost,tlm_rssi_dbm,tlm_rx,tlm_lost,"
     "armed,stab,cmd_elev,cmd_rud,cmd_thr,out_elev,out_rud,out_thr,motor_enabled,failsafe";
 
+// Flight log: one line per telemetry packet. Units are converted to readable ones
+// (degrees, m, m/s) so the file can be opened directly in a spreadsheet.
+constexpr const char* kFlightLogHeader =
+    "T,ground_ms,plane_ms,seq,roll_deg,pitch_deg,p_dps,q_dps,r_dps,alt_m,speed_ms,"
+    "home_m,sats,fix,lat,lon,rssi_dbm,ctrl_rx,ctrl_lost,cmd_elev,cmd_rud,cmd_thr,"
+    "out_elev,out_rud,out_thr,armed,stab,motor_enabled,failsafe,imu_ok,baro_ok,gps_fix";
+
+void printFlightLogLine(uint32_t groundMs, const protocol::TelemetryPacket& t,
+                        const protocol::ControlPacket& sent) {
+    const auto flag = [&](uint8_t bit) { return (t.flags & bit) ? 1 : 0; };
+    Serial.printf("T,%lu,%lu,%u,%.2f,%.2f,%.1f,%.1f,%.1f,%.2f,%.2f,%.1f,%u,%u,%.7f,%.7f,"
+                  "%d,%u,%u,%d,%d,%u,%d,%d,%u,%d,%d,%d,%d,%d,%d,%d\n",
+                  static_cast<unsigned long>(groundMs), static_cast<unsigned long>(t.uptimeMs),
+                  t.header.sequence, t.rollCentiDeg / 100.0, t.pitchCentiDeg / 100.0,
+                  t.rollRateDeciDps / 10.0, t.pitchRateDeciDps / 10.0, t.yawRateDeciDps / 10.0,
+                  t.altitudeCm / 100.0, t.groundSpeedCmS / 100.0, t.distanceFromHomeCm / 100.0,
+                  t.gpsSatellites, t.gpsFixType, t.latitudeE7 / 1e7, t.longitudeE7 / 1e7,
+                  t.linkRssiDbm, t.controlPacketsReceived, t.controlPacketsLost, sent.elevator,
+                  sent.rudder, sent.throttle, t.elevatorOut, t.rudderOut, t.throttleOut,
+                  flag(protocol::kTelemetryArmed), flag(protocol::kTelemetryStabilisation),
+                  flag(protocol::kTelemetryMotorEnabled), flag(protocol::kTelemetryFailsafe),
+                  flag(protocol::kTelemetryImuOk), flag(protocol::kTelemetryBaroOk),
+                  flag(protocol::kTelemetryGpsFix));
+}
+
 void printCsvLine(uint32_t now, const protocol::ControlPacket& sent, bool linkOk,
                   const protocol::TelemetryPacket& t, uint16_t tlmRx, uint16_t tlmLost) {
     static uint32_t lines = 0;
     if (lines++ % 30 == 0) {
-        Serial.println(kCsvHeader);  // repeat the header so it is always on screen
+        Serial.println(kCsvHeader);  // repeat the headers so they are always on screen
+        Serial.println(kFlightLogHeader);
     }
     // Values measured by the flagship are only meaningful while the link is OK.
     Serial.printf("%lu,%s,%d,%u,%u,%d,%u,%u,%d,%d,%d,%d,%u,%d,%d,%u,%d,%d\n",
@@ -155,6 +186,7 @@ void handleMarkInput(uint32_t now) {
 }
 
 uint32_t lastSendMs = 0;
+uint32_t printedTelemetryCount = 0;
 uint16_t sequence = 0;
 protocol::ControlPacket lastSent{};
 bool wasArmed = false;
@@ -179,7 +211,7 @@ void setup() {
     throttleAxis.calibration.inverted = kInvertThrottleStick;
 
     Serial.println();
-    Serial.println("=== Flagship ground station - stage 2 (radio link) ===");
+    Serial.println("=== Flagship ground station - stage 3 (radio link + flight log) ===");
     calibrateCenters();
     if (!radio::begin(&onRadioPacket)) {
         Serial.println("RADIO NOT WORKING - check the messages above");
@@ -227,7 +259,13 @@ void loop() {
                             static_cast<int32_t>(kTelemetryTimeoutMs);
     const bool secondDone = telemetryStats.update(now);
     const flagship::control::LinkSecond tlm = telemetryStats.lastSecond();
+    const uint32_t count = telemetryCount;
     portEXIT_CRITICAL(&shared);
+
+    if (count != printedTelemetryCount) {
+        printedTelemetryCount = count;
+        printFlightLogLine(now, telemetry, lastSent);
+    }
 
     handleMarkInput(now);
 

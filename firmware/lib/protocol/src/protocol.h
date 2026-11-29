@@ -19,7 +19,7 @@ namespace flagship::protocol {
 
 // Increase whenever a packet layout changes. Packets with another version are rejected,
 // so an old firmware on one board cannot misinterpret data from a newer one.
-constexpr uint8_t kVersion = 2;  // v2: TelemetryPacket got controlPacketsReceived
+constexpr uint8_t kVersion = 3;  // v2: controlPacketsReceived, v3: GPS position + fix type
 
 // Wi-Fi channel (1..13) used by both boards. They must be on the same channel to hear
 // each other. If a range test shows a lot of interference (e.g. a busy Wi-Fi network
@@ -47,6 +47,9 @@ enum TelemetryFlags : uint8_t {
     kTelemetryStabilisation = 1u << 1,  // echo: stabilisation requested
     kTelemetryMotorEnabled = 1u << 2,   // interlock released (armed with throttle 0 seen)
     kTelemetryFailsafe = 1u << 3,       // no control packet for kLinkTimeoutMs
+    kTelemetryImuOk = 1u << 4,          // IMU answers and the attitude is valid
+    kTelemetryBaroOk = 1u << 5,         // barometer answers and the altitude is valid
+    kTelemetryGpsFix = 1u << 6,         // GPS has a good 3D fix (position/speed valid)
 };
 
 // The packets are "packed": no padding bytes between fields, so the byte layout is
@@ -71,7 +74,7 @@ struct ControlPacket {
     uint16_t crc;   // CRC-16 over all previous bytes
 };
 
-// Measurements from the flagship. Draft v1 - fields get filled step by step.
+// Measurements from the flagship, sent 10 times per second.
 // Units are chosen so that integers are precise enough (no floats on the radio).
 struct TelemetryPacket {
     Header header;
@@ -85,13 +88,16 @@ struct TelemetryPacket {
     uint16_t groundSpeedCmS;     // GPS ground speed
     int32_t distanceFromHomeCm;  // GPS distance from the take-off point
     uint8_t gpsSatellites;
+    uint8_t gpsFixType;          // 0 = no fix, 2 = 2D, 3 = 3D
+    int32_t latitudeE7;          // GPS position in 1e-7 degrees (for the flight path)
+    int32_t longitudeE7;
     int8_t linkRssiDbm;          // signal strength of the received control packets
     uint16_t controlPacketsReceived; // valid control packets received during the last second
     uint16_t controlPacketsLost; // lost control packets during the last second
     int16_t elevatorOut;         // what the flagship actually sends to the servos
     int16_t rudderOut;
     uint16_t throttleOut;
-    uint8_t flags;               // echo of ControlFlags + status bits (TBD)
+    uint8_t flags;               // TelemetryFlags
     uint16_t crc;
 };
 

@@ -52,6 +52,7 @@ is plugged together.
 | Group | Mass |
 |---|---|
 | Electronics + drive + battery (parts list) | ≈ 122 g |
+| **Measured 29 Nov 2026:** 3D-printed housing with all electronics (battery included? to clarify) | **221.90 g** |
 | Airframe (balsa, 3D prints, pushrods, glue) target | 90–110 g |
 | **Take-off weight target** | **≈ 210–230 g (< 250 g)** |
 

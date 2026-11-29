@@ -238,3 +238,37 @@ situation, so it keeps a safety margin of more than 2× to the limit.
 - Long-range mode (`WIFI_PROTOCOL_LR`) remains an option if range turns out to be a
   problem in flight.
 
+## ADR-014 – Sensors: SparkFun libraries, own complementary filter, flight log on the ground
+
+*29 Nov 2026*
+
+**Decision:**
+1. Sensor drivers from SparkFun, pinned exactly in `platformio.ini`:
+   LSM6DSV16X 1.0.2, BMP581 1.0.2, u-blox GNSS **v2** 2.2.29 (v3 of the GNSS library no
+   longer supports u-blox M8 modules like our SAM-M8Q).
+2. Attitude (roll, pitch) with an **own complementary filter** (`lib/control/attitude.*`)
+   at 240 Hz, not with the IMU's on-chip sensor fusion (SFLP).
+3. Altitude from the barometer relative to the take-off point (reference = pressure at
+   arming). GPS home = position at arming (or the first fix). Distance with a flat-earth
+   approximation (fine for a few km).
+4. Protocol v3: telemetry carries attitude, rates, altitude, GPS position / speed /
+   distance and sensor status bits.
+5. Flight data is logged on the **ground station**: one `T,` line per telemetry packet
+   (10 Hz), recorded with `pio device monitor -f log2file`. No log in the flagship's
+   flash yet.
+
+**Why:**
+- The complementary filter is ~40 lines the students can explain completely (gyro for
+  fast changes, accelerometer against drift) and it is unit tested. The on-chip fusion
+  would be a black box in the oral exam.
+- Logging on the ground needs no extra code in the plane and gives one file per flight
+  day with everything needed for the VA graphs (with / without stabilisation, altitude,
+  speed, range in flight).
+
+**Risks / consequences:**
+- In long steady turns the filter's roll slowly tends towards 0 (documented in
+  `attitude.h`). Acceptable for 2-minute flights within 50 m.
+- If telemetry breaks off (range, ADR-013), the ground log has gaps. A backup log in the
+  flagship's flash (`goals.md`) remains an option for stage 5 if time allows.
+- The IMU mounting (`kImuAxes`) and trim values are only known after bench test S1.
+

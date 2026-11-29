@@ -1,4 +1,4 @@
-// Flagship flight firmware - STAGE 2: radio link with failsafe.
+// Flagship flight firmware - STAGE 3: radio link with failsafe + sensors.
 //
 // What it does:
 //   - receives control packets from the ground station (ESP-NOW, 50 per second)
@@ -9,11 +9,15 @@
 //     throttle at 0 (rules in lib/control/src/link.h)
 //   - sends telemetry back 10 times per second: signal strength (RSSI), lost control
 //     packets per second, what the outputs really do, status flags
+//   - reads the sensors (stage 3): attitude from the IMU, altitude from the barometer,
+//     speed / position / distance from the GPS - all sent in the telemetry
 //   - counts every start in flash (like stage 1) to detect brownouts
 //
 // Built-in LED: fast blink = FAILSAFE (no link), slow blink = link OK, on = motor enabled.
 //
-// PROPELLER OFF on the bench. Bench test: docs/bench-tests.md, test L1.
+// After plugging in the battery: do NOT move the plane for 2 s (gyroscope calibration).
+//
+// PROPELLER OFF on the bench. Bench tests: docs/bench-tests.md, L1 and S1.
 
 #include <Arduino.h>
 #include <Preferences.h>
@@ -25,6 +29,7 @@
 #include "link.h"
 #include "protocol.h"
 #include "pwm_output.h"
+#include "sensors.h"
 
 namespace {
 
@@ -45,6 +50,7 @@ PwmOutput elevator(kPinElevator, kPwmChannelElevator);
 PwmOutput rudder(kPinRudder, kPwmChannelRudder);
 
 FlightControl flightControl(kLinkTimeoutMs);
+Sensors sensors;
 
 // --- data shared with the radio callback --------------------------------------------
 //
@@ -95,6 +101,20 @@ bool lastStab = false;
 void sendTelemetry(uint32_t now, const FlightOutputs& out) {
     protocol::TelemetryPacket t{};
     t.uptimeMs = now;
+    const SensorData& d = sensors.data();
+    // Floats -> integers in the units of the packet (see protocol.h), with rounding.
+    t.rollCentiDeg = static_cast<int16_t>(lroundf(d.rollDeg * 100.0f));
+    t.pitchCentiDeg = static_cast<int16_t>(lroundf(d.pitchDeg * 100.0f));
+    t.rollRateDeciDps = static_cast<int16_t>(lroundf(d.ratesDps.x * 10.0f));
+    t.pitchRateDeciDps = static_cast<int16_t>(lroundf(d.ratesDps.y * 10.0f));
+    t.yawRateDeciDps = static_cast<int16_t>(lroundf(d.ratesDps.z * 10.0f));
+    t.altitudeCm = static_cast<int32_t>(lroundf(d.altitudeM * 100.0f));
+    t.groundSpeedCmS = static_cast<uint16_t>(lroundf(d.groundSpeedMS * 100.0f));
+    t.distanceFromHomeCm = static_cast<int32_t>(lroundf(d.distanceFromHomeM * 100.0f));
+    t.gpsSatellites = d.gpsSatellites;
+    t.gpsFixType = d.gpsFixType;
+    t.latitudeE7 = d.latitudeE7;
+    t.longitudeE7 = d.longitudeE7;
     t.linkRssiDbm = radio::lastRssiDbm();
     t.controlPacketsReceived = lastControlSecond.received;
     t.controlPacketsLost = lastControlSecond.lost;
@@ -104,22 +124,32 @@ void sendTelemetry(uint32_t now, const FlightOutputs& out) {
     t.flags = (lastArmed ? protocol::kTelemetryArmed : 0) |
               (lastStab ? protocol::kTelemetryStabilisation : 0) |
               (out.motorEnabled ? protocol::kTelemetryMotorEnabled : 0) |
-              (out.failsafe ? protocol::kTelemetryFailsafe : 0);
-    // Sensor fields (attitude, altitude, GPS) stay 0 until stage 3.
+              (out.failsafe ? protocol::kTelemetryFailsafe : 0) |
+              (d.imuOk ? protocol::kTelemetryImuOk : 0) |
+              (d.baroOk ? protocol::kTelemetryBaroOk : 0) |
+              (d.gpsFix ? protocol::kTelemetryGpsFix : 0);
     protocol::seal(t, telemetrySequence++);
     radio::send(&t, sizeof(t));
 }
 
 void printStatus(uint32_t now, const FlightOutputs& out) {
-    Serial.printf("start #%lu (brownouts %lu) | up %5lu s | %s | rssi %4d dBm | "
-                  "rx %2u/s lost %2u/s | elev %+5d rud %+5d thr %4u | motor %s\n",
+    const SensorData& d = sensors.data();
+    Serial.printf("start #%lu brownouts %lu | up %4lu s | %s rssi %4d rx %2u lost %2u | "
+                  "motor %-10s | "
+                  "imu %s roll %+6.1f pitch %+6.1f p %+6.1f q %+6.1f r %+6.1f | "
+                  "baro %s alt %+6.2f m | "
+                  "gps %s fix %u sat %2u %s spd %4.1f m/s home %6.1f m\n",
                   static_cast<unsigned long>(bootCount),
                   static_cast<unsigned long>(brownoutCount),
                   static_cast<unsigned long>(now / 1000),
                   out.failsafe ? "FAILSAFE" : "link OK ", radio::lastRssiDbm(),
-                  lastControlSecond.received, lastControlSecond.lost, out.elevator,
-                  out.rudder, out.throttle,
-                  out.motorEnabled ? "enabled" : (lastArmed ? "WAIT THR 0" : "off"));
+                  lastControlSecond.received, lastControlSecond.lost,
+                  out.motorEnabled ? "enabled" : (lastArmed ? "WAIT THR 0" : "off"),
+                  d.imuOk ? "ok" : (sensors.imuPresent() ? "cal" : "MISSING"), d.rollDeg,
+                  d.pitchDeg, d.ratesDps.x, d.ratesDps.y, d.ratesDps.z,
+                  d.baroOk ? "ok" : (sensors.baroPresent() ? "cal" : "MISSING"), d.altitudeM, sensors.gpsPresent() ? "ok" : "MISSING", d.gpsFixType,
+                  d.gpsSatellites, d.gpsFix ? "FIX" : "---",
+                  d.groundSpeedMS, d.distanceFromHomeM);
 }
 
 void updateLed(uint32_t now, const FlightOutputs& out) {
@@ -145,20 +175,19 @@ void setup() {
     pinMode(LED_BUILTIN, OUTPUT);
     countThisStart();
 
+    // No waiting for a serial monitor: after a restart in the air (e.g. brownout) the
+    // radio must be back as fast as possible. Without a monitor the messages below are
+    // simply lost - the status line repeats every second anyway.
     Serial.begin(kSerialBaud);
-    const uint32_t start = millis();
-    while (!Serial && millis() - start < 2000) {
-        delay(10);
-    }
-
     Serial.println();
-    Serial.println("=== Flagship flight firmware - stage 2 (radio link) ===");
+    Serial.println("=== Flagship flight firmware - stage 3 (radio + sensors) ===");
     Serial.printf("Start #%lu, brownouts so far: %lu\n", static_cast<unsigned long>(bootCount),
                   static_cast<unsigned long>(brownoutCount));
     if (!radio::begin(&onRadioPacket)) {
         Serial.println("RADIO NOT WORKING - outputs stay in failsafe");
     }
-    Serial.println("PROPELLER OFF on the bench!");
+    sensors.begin();
+    Serial.println("Keep the plane still for 2 s (gyro calibration). PROPELLER OFF on the bench!");
 }
 
 void loop() {
@@ -181,10 +210,16 @@ void loop() {
         lastControlSecond = second;
     }
     if (hasPacket) {
-        lastArmed = (packet.flags & protocol::kFlagArmed) != 0;
+        const bool armedNow = (packet.flags & protocol::kFlagArmed) != 0;
+        if (armedNow && !lastArmed) {
+            sensors.onArmed();  // take-off point: altitude 0, GPS home here
+        }
+        lastArmed = armedNow;
         lastStab = (packet.flags & protocol::kFlagStabilisation) != 0;
         flightControl.onCommand(packet.elevator, packet.rudder, packet.throttle, lastArmed, now);
     }
+
+    sensors.update(now);
 
     // Failsafe, interlock and clamping all happen in FlightControl (unit tested).
     const FlightOutputs out = flightControl.outputs(now);

@@ -11,7 +11,7 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 ### Done
 
 - Hardware complete (see `hardware.md`).
-- Architecture decided (`decisions.md` ADR-001 … ADR-013).
+- Architecture decided (`decisions.md` ADR-001 … ADR-014).
 - Repository scaffold: `CLAUDE.md`, documentation, PlatformIO project with environments
   `flight`, `ground`, `native`. Pushed to GitHub (`milohzwahlen/gibb-abu-flagship`).
 - CLion + PlatformIO + Claude Code set up on Miloh's Linux machine.
@@ -38,12 +38,17 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
   as 0 when older than 1 s, `# mark` lines typed in the ground monitor,
   `tools/range_summary.py`, protocol template `range-tests.md`, bench test L2.
   **Untested on hardware.**
+- Stage-3 firmware (ADR-014): IMU / barometer / GPS drivers (`src/flight/sensors.*`),
+  complementary filter + gyro bias (`lib/control/attitude.*`), barometric altitude,
+  GPS distance and home (`lib/control/navigation.*`), telemetry v3, 10 Hz `T,` flight
+  log lines on the ground station, no serial wait at boot (faster restart). Bench test
+  S1 written. **Untested on hardware.**
 
 ### Verified
 
 | What | How | Result |
 |---|---|---|
-| Unit tests (57) | `pio test -e native` | all passing |
+| Unit tests (76) | `pio test -e native` | all passing |
 | Flight + ground firmware compile | `pio run` with espressif32 6.13.0 | both SUCCESS; flash ~10 %, RAM ~10 % |
 | **G1** ground station: joysticks + buttons | real hardware, Miloh, 22 Nov 2026 | **passed** – all axes −1000 … +1000, 0 at rest, both buttons |
 | **F1** flagship: board + I2C sensors | real hardware, Miloh, 22 Nov 2026 | **passed** – 0x42, 0x47, 0x6B found |
@@ -58,7 +63,10 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
    in every situation, limit 119 m. **No further range tests, no long-range mode**
    (ADR-013): flights stay within 50 m. Still to write in `range-tests.md`: the
    interference source texts and the conclusion in the students' own words.
-2. Stage 3: sensors (attitude, altitude, GPS) into the telemetry.
+2. Stage 3 written (29 Nov, **untested on hardware**): upload to both boards (packet
+   format v3), run bench test **S1** (attitude signs, trim, altitude, GPS fix, flight
+   log lines). Then set `kImuAxes` / trim values from S1.
+3. Stage 4: stabilisation (PID) on/off from the ground.
 
 ### Open questions / risks
 
@@ -72,8 +80,13 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
   first / not waiting without USB (seen in L1 step 8: ~8 s `LOST` incl. 3 s battery off).
 - I2C scan shows an extra `0x7E unknown device` on Miloh's setup (since 28 Nov). Miloh:
   artefact of his VM setup, ignore. Watch it if a sensor ever misbehaves.
-- 3D-printed parts are used after all (ADR-012): which parts, their mass (< 250 g
-  budget) and whether one shields the antenna are not documented yet.
+- 3D-printed part: the **housing** for all electronics, motor mounted at its front;
+  the Nano sits directly in the housing (range test v1 was done like that).
+- **Weight:** housing with electronics = **221.90 g** (Miloh, 29 Nov). Plus the balsa
+  airframe the take-off weight will very likely be **above 250 g**. The 250 g limit is
+  not about flying (hand launch is fine) but legal: above 250 g a liability insurance
+  is required (CLAUDE.md constraint 7). To clarify: does 221.90 g include the battery?
+  Does an existing liability insurance cover model aircraft > 250 g?
 
 ## Firmware stages (overview)
 
@@ -82,7 +95,7 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | 0 | Bring-up: banner, LED, I2C scan, joystick readout | **done** – G1, F1 passed on hardware |
 | 1 | Servo + ESC outputs on the flagship (local test pattern) | **done** – F2, F3 passed on hardware |
 | 2 | Radio link ground → flagship, failsafe, link statistics | L1 passed, range test v1 done (~75 m reliable) |
-| 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | planned |
+| 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | code ready, unit tested, **untested on hardware** |
 | 4 | Stabilisation (PID), on/off from the ground | planned |
 | 5 | Telemetry logging to CSV on the laptop, plots | planned |
 
@@ -98,3 +111,4 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | 29 Nov 2026 | Claude Code | Range-test support (telemetry v2, marks, summary tool, L2 procedure) |
 | 29 Nov 2026 | Claude Code + Miloh + Ben | Range test v1 on the field, protocol filled in (draft observations) |
 | 29 Nov 2026 | Claude Code + Miloh | Range test place/weather, ADR-012 (3D printing back), ADR-013 (no long range, 50 m radius) |
+| 29 Nov 2026 | Claude Code | Stage 3 written: sensors, attitude filter, altitude, GPS, telemetry v3, flight log (untested on hardware) |

@@ -20,10 +20,11 @@ passed every level that applies to it.
 
 ## Current coverage
 
-| Library | Tests | Status (28 Nov 2026) |
+| Library | Tests | Status (29 Nov 2026) |
 |---|---|---|
 | `protocol` | 7 (CRC reference value, round trips, corruption, length, version/type, lost-packet counting) | passing |
 | `control` | 23 (axis mapping, pulses, µs → LEDC duty, triangle sweep, incremental throttle, watchdog incl. millis overflow, PID) | passing |
 | `control` / `bench_motor` | 8 (arming, throttle limit, stop on any key, line endings ignored, 15 s command expiry) | passing |
 | `control` / `link` | 12 (packet loss per second incl. wrap-around and restart, failsafe, interlock, resume after short loss, clamping) | passing |
 | `control` / `ground_controls` | 7 (button debouncing, arm / stab toggles, throttle held at 0 while disarmed, kill) | passing |
+| `control` / `attitude`, `navigation` | 19 (axis mapping, accelerometer angles and signs, complementary filter, gyro bias, barometric altitude and zeroing, GPS distance, home position) | passing |

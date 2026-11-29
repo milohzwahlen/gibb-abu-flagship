@@ -287,11 +287,77 @@ about −85 dBm. Line-of-sight range typically 100–250 m; body and ground redu
   are still valid).
 - No `# mark` line after Enter → click into the monitor window first, then type.
 
+## S1 – Sensors: attitude, altitude, GPS (**propeller off**)
+
+**Prerequisite:** L1 passed. Upload stage 3 to **both** boards (packet format v3 – an
+old firmware on one board is ignored by the other):
+1. Flagship: battery first, then USB → `pio run -e flight -t upload`.
+2. Ground station: `pio run -e ground -t upload`.
+
+**Set-up:** plane complete (electronics in the housing), on a table, **propeller off**.
+Unplug and re-plug the flagship battery, then **do not move the plane for 2 s**
+(gyroscope calibration). Then plug the flagship's USB and run `pio device monitor`.
+Once per second:
+```
+start #12 brownouts 0 | up 35 s | link OK rssi -30 rx 50 lost 0 | motor off | imu ok roll +0.4 pitch -1.2 p +0.0 q -0.1 r +0.0 | baro ok alt +0.03 m | gps ok fix 0 sat 0 --- spd 0.0 m/s home 0.0 m
+```
+`imu`, `baro`, `gps` must say `ok` (`cal` for the first seconds is fine; `MISSING` =
+sensor not found → check its Qwiic cable).
+
+**Procedure and expected result:**
+1. *Level:* plane standing level (wings and fuselage horizontal). `roll` and `pitch`
+   within ±3°. Write down both values – they become `kRollTrimDeg` / `kPitchTrimDeg`.
+2. *Nose up:* lift the nose by about 30° and hold. `pitch` about **+30**, `roll` stays
+   near 0. While lifting, `q` is **positive**.
+3. *Right wing down:* tilt the plane so the right wing (seen from behind) goes down by
+   about 30°. `roll` about **+30**, `pitch` near 0. While tilting, `p` is **positive**.
+4. *Turn right:* turn the plane on the table so the nose moves to the right. While
+   turning, `r` is **positive**; roll and pitch stay near 0.
+5. *Drift:* leave the plane still for 1 minute. `roll` / `pitch` change by less than 1°.
+6. *Altitude:* `alt` near 0 (±0.3 m). Lift the plane from the floor to above your head
+   (~2 m) and hold for 5 s → `alt` about **+2**. Back on the floor → about 0.
+7. *GPS:* go outside with free view of the sky (battery only, no USB needed – watch the
+   ground station instead, step 9). After 1–5 minutes (first fix after a long pause can
+   take longer): `fix 3`, `sat` ≥ 5, `FIX`. Standing still: `spd` < 0.5 m/s. Walk ~20 m
+   away from where the fix started → `home` about 20.
+8. *Arming resets altitude and home:* propeller off, motor taped down. Arm on the ground
+   station (joystick 2), throttle stays 0 → `alt` jumps to 0, and `home` becomes 0 at
+   the next GPS update. Disarm again.
+9. *Flight log on the ground station:* ground station monitor with
+   `pio device monitor -f log2file`. Besides the 1-per-second CSV line there are now
+   10 lines per second starting with `T,` (header line `T,ground_ms,plane_ms,...`).
+   They show the same roll / pitch / alt / GPS values, and `imu_ok`, `baro_ok` are 1
+   (`gps_fix` 1 outside).
+
+**If it fails:**
+- Step 2 or 3 shows the wrong sign, or roll moves when you pitch → the IMU board is
+  mounted differently than assumed. Write down for steps 2–4 which value moved and with
+  which sign, and tell Claude Code: `kImuAxes` in `src/flight/config.h` gets adapted.
+- Level values (step 1) bigger than ±3° → fine, they are taken out with the trim values.
+- Step 5 drifts several degrees → the plane was moved during the 2 s calibration:
+  re-plug the battery and keep it still.
+- `alt` jumps by more than ±0.5 m at rest → note it (wind on the sensor? cover the
+  barometer's hole loosely with foam – never airtight).
+- No GPS fix after 10 minutes outside → is the GPS antenna (ceramic square) facing up,
+  and nothing metal / carbon / battery on top of it?
+
+## Recording flights (stage 3 on)
+
+Everything is collected automatically by the ground station. For every flight day:
+1. Ground station on the laptop, `cd firmware`, then `pio device monitor -f log2file`
+   **before** the flagship is switched on.
+2. Fly. Do not close the monitor between the flights; arming / disarming is in the log.
+3. Afterwards Ctrl+C, copy `firmware/logs/device-monitor-*.log` to `data/flights/`
+   with a clear name (e.g. `2026-12-01-flights.log`).
+4. Only the flight data as a CSV file (opens in any spreadsheet):
+   ```
+   grep '^T,' data/flights/2026-12-01-flights.log > data/flights/2026-12-01-flights.csv
+   ```
+
 ## Planned tests (written when the firmware stage exists)
 
 | ID | Test | Firmware stage |
 |---|---|---|
-| S1 | Sensor readout: attitude, altitude, GPS fix outdoors | stage 3 |
 | S2 | Stabilisation on the bench: tilt the plane by hand, surfaces counter-steer | stage 4 |
 | P1 | Preflight checklist | before first flight |
 
@@ -306,3 +372,4 @@ about −85 dBm. Line-of-sight range typically 100–250 m; body and ground redu
 | 28 Nov 2026 | F3 | **passed** | Arming, throttle 10/20/30 %, stop on space, 15 s timeout and USB-pull stop all as described. Motor first turned clockwise seen from the front; two motor–ESC wires swapped → now **counter-clockwise seen from the front** (correct for a tractor propeller). Tested by Miloh. |
 | 29 Nov 2026 | L1 | **passed** (all 8 steps, Miloh) | At ~1 m: `link OK` the whole time, RSSI −25 … −51 dBm both ways, loss 0–1 packets/s, `tlm_rx` 9–10/s. Sticks → servos (`cmd_*` = `out_*`), throttle held at 0 while disarmed, arm/kill and incremental throttle work, throttle direction correct (no inversion). Step 6: stab toggles ON/OFF (`stab` 1/0). Step 7 failsafe passed per Miloh. Step 8 interlock: after the flagship restart `armed 1`, `cmd_thr 247…1000` but `motor_enabled 0`, `out_thr 0` → motor stayed off; released by disarm + arm. Flagship restart took ~8 s of `LOST` (battery off ~3 s + boot incl. 2 s serial wait). Servo directions (stick → servo horn, seen from above, cable from below): elevator stick up → servo left, down → right; rudder stick left → left, right → right. |
 | 29 Nov 2026 | L2 (v1) | done | 6 stations 10–125 m × T1–T5. Control < 10 % loss up to 75 m (T1), telemetry lost from ~100 m. Details: `range-tests.md`. Miloh + Ben. |
+| | S1 | | |

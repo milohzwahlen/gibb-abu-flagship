@@ -5,6 +5,8 @@
 
 #include <Arduino.h>
 
+#include "attitude.h"
+
 namespace flagship::flight {
 
 // Outputs (servo-style PWM signals, 3.3 V)
@@ -28,6 +30,15 @@ constexpr uint8_t kPwmChannelRudder = 4;
 constexpr uint8_t kI2cAddressGps = 0x42;   // SparkFun SAM-M8Q
 constexpr uint8_t kI2cAddressBaro = 0x47;  // SparkFun BMP581
 constexpr uint8_t kI2cAddressImu = 0x6B;   // SparkFun LSM6DSV16X
+
+// How the IMU board sits in the plane (see lib/control/src/attitude.h, AxisMap).
+// Default: board flat, chip up, sensor X arrow to the nose. Checked in bench test S1.
+constexpr control::AxisMap kImuAxes{/*forward=*/1, /*right=*/-2, /*down=*/-3};
+
+// Mounting error of the IMU: the angles shown with the plane standing level (bench test
+// S1) are subtracted. Example: S1 shows pitch +3.5 with the plane level -> 3.5f.
+constexpr float kRollTrimDeg = 0.0f;
+constexpr float kPitchTrimDeg = 0.0f;
 
 // Failsafe: motor off if no valid control packet arrived for this long.
 constexpr uint32_t kLinkTimeoutMs = 500;

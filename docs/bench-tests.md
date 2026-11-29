@@ -239,7 +239,8 @@ cd firmware
 pio device monitor -f log2file
 ```
 Everything the monitor shows is also written to a file
-`platformio-device-monitor-<date>-<time>.log` in the `firmware` folder.
+`firmware/logs/device-monitor-<yymmdd>-<hhmmss>.log` (a new file every time the monitor
+is started).
 
 **At every station all 5 tests, one after the other** (20 s each):
 
@@ -266,8 +267,8 @@ If a station is already `LOST` in T1: Ben walks back slowly until it is `OK` aga
 measure that spot in Google Earth later and mark it as e.g. `limit 230m`. Then stop.
 
 **Afterwards:**
-1. Stop the monitor (Ctrl+C). Move the log file to `data/range-tests/` and give it a
-   clear name, e.g. `2026-11-30-sportplatz.log`.
+1. Stop the monitor (Ctrl+C). Copy the log file(s) from `firmware/logs/` to
+   `data/range-tests/` with a clear name, e.g. `2026-11-30-sportplatz.log`.
 2. Create the tables:
    ```
    python3 tools/range_summary.py data/range-tests/2026-11-30-sportplatz.log
@@ -304,4 +305,4 @@ about −85 dBm. Line-of-sight range typically 100–250 m; body and ground redu
 | 28 Nov 2026 | F2 part B (battery only) | **passed** | ~2 min on battery only, no fast blink seen; after plugging USB the first status line shows `up 119 s`, `start #0 (brownouts 0)` → no restart. Tested by Miloh. |
 | 28 Nov 2026 | F3 | **passed** | Arming, throttle 10/20/30 %, stop on space, 15 s timeout and USB-pull stop all as described. Motor first turned clockwise seen from the front; two motor–ESC wires swapped → now **counter-clockwise seen from the front** (correct for a tractor propeller). Tested by Miloh. |
 | 29 Nov 2026 | L1 | **passed** (all 8 steps, Miloh) | At ~1 m: `link OK` the whole time, RSSI −25 … −51 dBm both ways, loss 0–1 packets/s, `tlm_rx` 9–10/s. Sticks → servos (`cmd_*` = `out_*`), throttle held at 0 while disarmed, arm/kill and incremental throttle work, throttle direction correct (no inversion). Step 6: stab toggles ON/OFF (`stab` 1/0). Step 7 failsafe passed per Miloh. Step 8 interlock: after the flagship restart `armed 1`, `cmd_thr 247…1000` but `motor_enabled 0`, `out_thr 0` → motor stayed off; released by disarm + arm. Flagship restart took ~8 s of `LOST` (battery off ~3 s + boot incl. 2 s serial wait). Servo directions (stick → servo horn, seen from above, cable from below): elevator stick up → servo left, down → right; rudder stick left → left, right → right. |
-| | L2 | | see `range-tests.md` |
+| 29 Nov 2026 | L2 (v1) | done | 6 stations 10–125 m × T1–T5. Control < 10 % loss up to 75 m (T1), telemetry lost from ~100 m. Details: `range-tests.md`. Miloh + Ben. |

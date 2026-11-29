@@ -50,11 +50,15 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | **F2** servos on BEC power, Nano stable at 5 V VIN | real hardware, Miloh, 28 Nov 2026 | **passed** – with USB and 2 min battery only, brownouts 0 |
 | **F3** ESC arming + throttle, propeller off | real hardware, Miloh, 28 Nov 2026 | **passed** – motor reversed (2 wires swapped), now CCW seen from front |
 | **L1** radio link, arm/kill, failsafe | real hardware, Miloh, 29 Nov 2026 | **passed** – RSSI −25 … −51 dBm at 1 m, loss 0–1/s, failsafe and interlock work |
+| **L2** range test v1 (5 tests × 6 stations) | field, Miloh + Ben, 29 Nov 2026 | done – control < 10 % loss up to 75 m (T1), telemetry lost from ~100 m; `range-tests.md` |
 
 ### Next steps
 
-1. Upload the new stage-2 firmware to **both** boards (packet format v2), then range
-   tests **L2** (5 runs, `bench-tests.md`), fill in `range-tests.md`.
+1. Range test version 1 done (29 Nov): reliable control (< 10 % loss) up to ~75 m in
+   line of sight, telemetry breaks off at ~100 m. Too short for comfortable flying.
+   Proposal: ESP-NOW long-range mode + ground station away from the laptop, then range
+   test version 2 (VA: "≥ 5 tests per version"). Still to fill in `range-tests.md`:
+   place, weather, `limit` distance, interference source texts.
 2. Stage 3: sensors (attitude, altitude, GPS) into the telemetry.
 
 ### Open questions / risks
@@ -78,7 +82,7 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 |---|---|---|
 | 0 | Bring-up: banner, LED, I2C scan, joystick readout | **done** – G1, F1 passed on hardware |
 | 1 | Servo + ESC outputs on the flagship (local test pattern) | **done** – F2, F3 passed on hardware |
-| 2 | Radio link ground → flagship, failsafe, link statistics | L1 passed on hardware, range tests L2 open |
+| 2 | Radio link ground → flagship, failsafe, link statistics | L1 passed, range test v1 done (~75 m reliable) |
 | 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | planned |
 | 4 | Stabilisation (PID), on/off from the ground | planned |
 | 5 | Telemetry logging to CSV on the laptop, plots | planned |
@@ -93,3 +97,4 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | 28 Nov 2026 | Claude Code + Miloh | F2 and F3 passed, motor direction reversed; stage 2 written (untested on hardware) |
 | 29 Nov 2026 | Claude Code + Miloh | L1 passed (radio link, arm/kill, stab toggle, failsafe, interlock) |
 | 29 Nov 2026 | Claude Code | Range-test support (telemetry v2, marks, summary tool, L2 procedure) |
+| 29 Nov 2026 | Claude Code + Miloh + Ben | Range test v1 on the field, protocol filled in (draft observations) |

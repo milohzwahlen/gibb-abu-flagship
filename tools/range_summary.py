@@ -7,7 +7,7 @@ whenever you type a text in the serial monitor and press Enter (e.g. "50m").
 Every mark starts a new measurement; all seconds until the next mark belong to it.
 
 Usage:
-    python3 tools/range_summary.py <logfile> [--skip 3]
+    python3 tools/range_summary.py <logfile> [<logfile> ...] [--skip 3]
 
 Marks in the form "<distance>m T<test>" (e.g. "50m T3") are grouped into one table
 per test (T1 .. T5), sorted by distance - ready to paste into docs/range-tests.md.
@@ -31,10 +31,26 @@ class Measurement:
     rows: list = field(default_factory=list)
 
 
-def parse(path):
-    """Return the list of measurements found in the log file."""
+# Column names of the ground station's CSV (stage 2, packet format v2). Used until the
+# first header line appears: a log file can start in the middle of the output.
+DEFAULT_HEADER = ("time_s,link,ctrl_rssi_dbm,ctrl_rx,ctrl_lost,tlm_rssi_dbm,tlm_rx,tlm_lost,"
+                  "armed,stab,cmd_elev,cmd_rud,cmd_thr,out_elev,out_rud,out_thr,"
+                  "motor_enabled,failsafe").split(",")
+
+
+def parse(paths):
+    """Return the list of measurements found in the log files (in the given order)."""
     measurements = []
-    header = None
+    for path in paths:
+        measurements.extend(parse_file(path, measurements[-1:]))
+    return measurements
+
+
+def parse_file(path, previous):
+    """Parse one file. `previous` holds the last measurement of the file before, so rows
+    at the start of a file (before its first mark) continue that measurement."""
+    measurements = list(previous)
+    header = DEFAULT_HEADER
     with open(path, encoding="utf-8", errors="replace") as f:
         for raw in f:
             line = raw.strip()
@@ -48,7 +64,7 @@ def parse(path):
                 if len(values) == len(header):
                     measurements[-1].rows.append(dict(zip(header, values)))
             # every other line (monitor banner, "> ARMED", ...) is ignored
-    return measurements
+    return measurements[len(previous):]
 
 
 def mean(values):
@@ -79,12 +95,12 @@ def summarise(m, skip):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("logfile")
+    parser.add_argument("logfiles", nargs="+", help="one or more log files, in time order")
     parser.add_argument("--skip", type=int, default=3,
                         help="seconds to ignore after each mark (default 3)")
     args = parser.parse_args()
 
-    measurements = parse(args.logfile)
+    measurements = parse(args.logfiles)
     if not measurements:
         sys.exit("No '# mark' lines found. Type e.g. '50m' + Enter in the monitor.")
 

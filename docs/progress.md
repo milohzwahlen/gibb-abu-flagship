@@ -85,7 +85,8 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 4. Flight day (planned 1 Dec, after the rain): **P1** checklist and flight programme
    (flights 1–2 stab off, 3 switch-on at height, 4–5 stab on). GPS fix and S1 steps
    7–9 get checked there.
-5. Stage 5: plots for the VA from the `T,` CSV (with vs. without stabilisation).
+5. Stage 5: plots for the VA from the `T,` CSV (with vs. without stabilisation). No
+   backup log in the flagship's flash (ADR-016).
 
 ### Open questions / risks
 

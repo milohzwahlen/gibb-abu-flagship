@@ -17,3 +17,4 @@ session (date, what, who checked it).
 | 29 Nov 2026 | Claude Code | Evaluated S1 retest and first S2 run, deduced the inverted rudder stick, weight note updated | Miloh (tested S2 partly) |
 | 29 Nov 2026 | Claude Code | Evaluated S2 repeat logs (rudder verified, elevator stick inverted) | Miloh (tested) |
 | 29 Nov 2026 | Claude Code | Evaluated the complete S2 re-run, documented servo direction for the build-in | Miloh (tested) |
+| 29 Nov 2026 | Claude Code | ADR-016 (no flash backup log), list of files for the documentation chat | Miloh (decision) |

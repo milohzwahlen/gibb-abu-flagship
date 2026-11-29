@@ -270,6 +270,7 @@ situation, so it keeps a safety margin of more than 2× to the limit.
   `attitude.h`). Acceptable for 2-minute flights within 50 m.
 - If telemetry breaks off (range, ADR-013), the ground log has gaps. A backup log in the
   flagship's flash (`goals.md`) remains an option for stage 5 if time allows.
+  → Dropped, see ADR-016.
 - The IMU mounting (`kImuAxes`) and trim values are only known after bench test S1.
 
 ## ADR-015 – Stabilisation: angle mode with two PID controllers, D from the gyro
@@ -310,4 +311,21 @@ situation, so it keeps a safety margin of more than 2× to the limit.
 - Roll via rudder reacts slowly; too much roll kp can make the plane swing left-right.
 - The yaw sign (`r`) was not checked on hardware (S1 step 4); not used by the
   controllers, only logged.
+
+## ADR-016 – No backup flight log in the flagship's flash
+
+*29 Nov 2026*
+
+**Decision:** The flight data is only logged on the ground station (`T,` lines,
+ADR-014). There is no second log in the flagship's flash memory.
+
+**Why:**
+- Flights stay within 50 m (ADR-013). Range test v1 showed telemetry gaps only from
+  about 100 m, so the ground log should be complete.
+- Writing to flash during flight would be new, untested code shortly before the first
+  flight (planned 1 Dec), and the documentation deadline is 3 Dec.
+
+**Consequences:** If telemetry breaks off in flight, those seconds are missing in the
+data. Gaps are visible in the log (`seq` jumps, `LOST` lines) and are mentioned in the
+analysis instead of being filled.
 

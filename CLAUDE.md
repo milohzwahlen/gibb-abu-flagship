@@ -125,7 +125,7 @@ Summary (details: `docs/goals.md`):
   surface commands for flights *with* and *without* stabilisation.
 - **Flight data:** altitude (barometer), ground speed and distance (GPS), flight time.
 - **Telemetry:** all of the above streamed to the ground and saved as CSV on the laptop;
-  backup log in the flagship's flash.
+  no backup log in the flagship's flash (dropped, ADR-016).
 
 ## 8. Current status
 

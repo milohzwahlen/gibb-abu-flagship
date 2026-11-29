@@ -18,7 +18,7 @@ The project builds three model airplanes, each improving on the last:
 |---|---|---|
 | 0 | Paper plane | Done. Intro for the video. |
 | 1 | "Caveman" | Balsa wood, rubber-band motor, no electronics. |
-| 2 | **Flagship** (this repo) | Balsa wood only (no 3D printing, see ADR-009), own radio control, sensors, automatic stabilisation, telemetry. |
+| 2 | **Flagship** (this repo) | Balsa wood with 3D-printed parts (ADR-012), own radio control, sensors, automatic stabilisation, telemetry. |
 
 The VA is graded (target grade 6.0). The software is not graded on its own, but it must
 **produce the measurements** the learning goals require (see `docs/goals.md`) and the

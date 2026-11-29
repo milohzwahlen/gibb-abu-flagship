@@ -74,9 +74,8 @@ Software requirements:
 
 > ≥ 2 own sketches → CAD → print → load test → ≥ 1 optimisation iteration.
 
-**Dropped as of 21 Nov 2026** – the flagship is built from balsa only (ADR-009).
-This goal is part of the signed goal agreement: the change must be justified and
-approved by the ABU teacher (see ADR-009). No software requirements.
+**Active again since 29 Nov 2026** – the flagship has 3D-printed parts (ADR-012,
+supersedes ADR-009). No software requirements.
 
 ## Telemetry fields (summary)
 

@@ -11,7 +11,7 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 ### Done
 
 - Hardware complete (see `hardware.md`).
-- Architecture decided (`decisions.md` ADR-001 … ADR-009).
+- Architecture decided (`decisions.md` ADR-001 … ADR-013).
 - Repository scaffold: `CLAUDE.md`, documentation, PlatformIO project with environments
   `flight`, `ground`, `native`. Pushed to GitHub (`milohzwahlen/gibb-abu-flagship`).
 - CLion + PlatformIO + Claude Code set up on Miloh's Linux machine.
@@ -54,13 +54,10 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 
 ### Next steps
 
-1. Range test version 1 done (29 Nov): reliable control (< 10 % loss) up to ~75 m in
-   line of sight, telemetry breaks off at ~100 m. Too short for comfortable flying.
-   Proposal: ESP-NOW long-range mode + ground station away from the laptop, then range
-   test version 2 (VA: "≥ 5 tests per version"). Limit v1: 119 m. Still to fill in
-   `range-tests.md`: place, weather, interference source texts.
-   Note: the flagship was tested inside the fuselage **behind 3D-printed parts** – this
-   contradicts ADR-009 (no 3D printing). Clarify with Miloh and update ADR-009.
+1. Range test v1 done (29 Nov): control < 10 % loss up to 75 m (line of sight), 50 m
+   in every situation, limit 119 m. **No further range tests, no long-range mode**
+   (ADR-013): flights stay within 50 m. Still to write in `range-tests.md`: the
+   interference source texts and the conclusion in the students' own words.
 2. Stage 3: sensors (attitude, altitude, GPS) into the telemetry.
 
 ### Open questions / risks
@@ -75,8 +72,8 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
   first / not waiting without USB (seen in L1 step 8: ~8 s `LOST` incl. 3 s battery off).
 - I2C scan shows an extra `0x7E unknown device` on Miloh's setup (since 28 Nov). Miloh:
   artefact of his VM setup, ignore. Watch it if a sensor ever misbehaves.
-- No 3D printing any more (ADR-009): the VA goal "Modellieren und 3D-Druck" must be
-  adapted together with the ABU teacher.
+- 3D-printed parts are used after all (ADR-012): which parts, their mass (< 250 g
+  budget) and whether one shields the antenna are not documented yet.
 
 ## Firmware stages (overview)
 
@@ -100,3 +97,4 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | 29 Nov 2026 | Claude Code + Miloh | L1 passed (radio link, arm/kill, stab toggle, failsafe, interlock) |
 | 29 Nov 2026 | Claude Code | Range-test support (telemetry v2, marks, summary tool, L2 procedure) |
 | 29 Nov 2026 | Claude Code + Miloh + Ben | Range test v1 on the field, protocol filled in (draft observations) |
+| 29 Nov 2026 | Claude Code + Miloh | Range test place/weather, ADR-012 (3D printing back), ADR-013 (no long range, 50 m radius) |

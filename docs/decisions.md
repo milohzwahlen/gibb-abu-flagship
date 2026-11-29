@@ -112,7 +112,7 @@ work changes compared to the goal agreement, inform the ABU teacher.
 
 ## ADR-009 – No 3D printing: airframe completely from balsa
 
-*21 Nov 2026 · decided by Miloh (status: assumption, may change)*
+*21 Nov 2026 · decided by Miloh · **superseded by ADR-012** (29 Nov 2026)*
 
 **Decision:** No modelling and no 3D-printed parts. Every part of the airframe
 (fuselage, wing, tail, motor mount, electronics tray, servo mounts, control horns) is
@@ -190,4 +190,51 @@ pinned to 6.13.0 / core 2.0.17.
 **Risks:** another ESP-NOW device sending exactly our packet format on the same channel
 (practically impossible). If a busy Wi-Fi network shares channel 1, change the channel
 in `protocol.h` (both boards).
+
+## ADR-012 – 3D-printed parts are used after all (supersedes ADR-009)
+
+*29 Nov 2026 · decided by Miloh*
+
+**Decision:** The flagship has 3D-printed parts (the flight computer already sits
+behind them in the fuselage). The team tries to reach the VA goal *"Modellieren und
+3D-Druck"* again (`goals.md` §7).
+
+**Consequences:**
+- The goal stays as signed; no change request to the ABU teacher is needed for it.
+- The goal requires ≥ 2 own sketches → CAD → print → load test → ≥ 1 optimisation
+  iteration. The team documents this outside the firmware (no software requirements).
+- Range test v1 was done with the board behind the printed parts (realistic
+  installation, `range-tests.md`).
+- Open: which parts are printed, their mass (weight budget < 250 g), and whether a part
+  near the board shields the antenna (see range test observation 4: board orientation).
+
+## ADR-013 – No long-range mode, flight radius limited to 50 m
+
+*29 Nov 2026 · decided by Miloh*
+
+**Decision:** The radio stays as tested in range test v1 (standard ESP-NOW, no
+long-range mode, no second range test version). Flights stay **within about 50 m** of
+the ground station, in sight, low and slow. Planned: 5 flights of about 2 minutes.
+
+**Why:** little time left until the documentation deadline; every firmware change to
+the radio would need a new range test. Range test v1 (realistic installation):
+
+| Situation | Control loss < 10 % up to |
+|---|---|
+| Line of sight (T1) | 75 m |
+| Plane on the ground / body in the way / Wi-Fi hotspot (T2, T3, T5) | 50 m |
+| Link limit (control 25 % loss) | 119 m |
+
+50 m is the distance at which the control link was reliable in **every** tested
+situation, so it keeps a safety margin of more than 2× to the limit.
+
+**Consequences:**
+- If the plane leaves the 50 m radius: turn back immediately. If the link is lost
+  anyway, the failsafe (motor off, surfaces neutral) lets the plane glide down.
+- Telemetry on the ground breaks off earlier than control (~100 m). Gaps in the flight
+  logs at the edge of the radius are expected and are not a loss of control.
+- The flight logs (telemetry with RSSI and packet loss) also give the range data **in
+  flight**, which the VA goal "range tests on the ground and in flight" asks for.
+- Long-range mode (`WIFI_PROTOCOL_LR`) remains an option if range turns out to be a
+  problem in flight.
 

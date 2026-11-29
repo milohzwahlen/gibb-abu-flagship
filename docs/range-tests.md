@@ -12,9 +12,9 @@ Raw logs are stored in `data/range-tests/`. The tables below are generated with
 
 | Item | Value |
 |---|---|
-| Date, time | 29 Nov 2026, 15:36–15:55 (from the log file names) |
-| Place (open field, describe) | |
-| Weather | |
+| Date, time | 29 Nov 2026, about 15:30–16:00 (log: 15:36–15:55) |
+| Place (open field, describe) | Field in Gerlafingen, Azaleenstrasse at the bend into the Dahlienstrasse |
+| Weather | Cloudy, 2 °C |
 | Firmware (git commit) | `1cb044d` (stage 2, packet format v2) |
 | Radio channel | 1 (`protocol::kRadioChannel`) |
 | Ground station | Nano ESP32 on the laptop's USB, **inside a cardboard box** (like the final controller housing), height above ground: ~1 m |
@@ -142,4 +142,9 @@ test 1), how much it matters for flying, what we do about it.
 
 ## Conclusion
 
-Is the range enough for flying within sight (park flyer, ~100 m)? Safety margin?
+Decision (ADR-013): no second range test version, no long-range mode. Flights stay
+within **50 m** of the ground station – the distance at which the control link had
+< 10 % loss in every tested situation, a safety margin of more than 2× to the limit
+(119 m). Range data in flight comes from the telemetry logs of the test flights.
+
+(To complete in your own words: is that enough for the planned flights, and why?)

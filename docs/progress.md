@@ -75,10 +75,11 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
    in every situation, limit 119 m. **No further range tests, no long-range mode**
    (ADR-013): flights stay within 50 m. Still to write in `range-tests.md`: the
    interference source texts and the conclusion in the students' own words.
-2. S2 first run done (29 Nov): rudder stick inverted on the ground station
-   (`kInvertRudderStick = true`, **untested**). Upload the ground station, repeat S2
-   part A with the `cmd_*` columns (stick right → `cmd_rud` +, stick towards pilot →
-   `cmd_elev` +), and once the servos are linked: surface directions (`kReverse*`).
+2. S2 (29 Nov): rudder stick inverted and **verified** (`cmd_rud` + for stick right).
+   Elevator stick inverted too (`kInvertElevatorStick = true`, **untested**): upload the
+   ground station, check `cmd_elev` + for stick towards the pilot. Once the servos are
+   linked to the surfaces: surface directions (`kReverse*`) and S2 part B again.
+   Analysis note: `lat`/`lon` are only valid with `gps_fix` 1.
 3. Re-check the trim once the housing sits in the fuselage (S1 step 1).
 4. Flight day (planned 1 Dec, after the rain): **P1** checklist and flight programme
    (flights 1–2 stab off, 3 switch-on at height, 4–5 stab on). GPS fix and S1 steps

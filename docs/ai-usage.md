@@ -15,3 +15,4 @@ session (date, what, who checked it).
 | 29 Nov 2026 | Claude Code | Evaluated S1 logs (attitude signs, trim, barometer), set trim values, added GPS message counter, clarified the yaw step in S1 | Miloh (S1 steps 1–3, 5, 6 tested; rest pending) |
 | 29 Nov 2026 | Claude Code | Stage 4: stabilisation (angle mode, two PID controllers) with unit tests, robust sensor init (I2C bus clear, retries), `stab_active` telemetry, bench tests S2 and P1 (preflight + flight programme), ADR-015 | Miloh (pending hardware test) |
 | 29 Nov 2026 | Claude Code | Evaluated S1 retest and first S2 run, deduced the inverted rudder stick, weight note updated | Miloh (tested S2 partly) |
+| 29 Nov 2026 | Claude Code | Evaluated S2 repeat logs (rudder verified, elevator stick inverted) | Miloh (tested) |

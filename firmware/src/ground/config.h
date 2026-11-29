@@ -28,7 +28,9 @@ constexpr uint32_t kSerialBaud = 115200;
 // stabilisation does for "right wing down" (which is a NEGATIVE command) -> the stick
 // gave a negative command for "right".
 constexpr bool kInvertRudderStick = true;
-constexpr bool kInvertElevatorStick = false;
+// Elevator true since the S2 repeat (29 Nov 2026): stick towards the pilot gave
+// cmd_elev -1000 in the ground log.
+constexpr bool kInvertElevatorStick = true;
 constexpr bool kInvertThrottleStick = false;
 
 // Time from 0 to full throttle with the throttle stick fully pushed (ADR-006).

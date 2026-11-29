@@ -51,7 +51,6 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 
 1. Range tests **L2** (≥ 5 measurements, CSV from the ground station monitor).
 2. Stage 3: sensors (attitude, altitude, GPS) into the telemetry.
-3. Report results → Claude Code updates this file and starts stage 2 (radio link).
 
 ### Open questions / risks
 

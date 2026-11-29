@@ -75,9 +75,10 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
    in every situation, limit 119 m. **No further range tests, no long-range mode**
    (ADR-013): flights stay within 50 m. Still to write in `range-tests.md`: the
    interference source texts and the conclusion in the students' own words.
-2. Flash stage 4 to **both** boards. Check `imu ok` after the upload **and** after a
-   battery re-plug (IMU MISSING incident). Then bench test **S2** (control directions,
-   stabilisation directions, failsafe beats stabilisation).
+2. S2 first run done (29 Nov): rudder stick inverted on the ground station
+   (`kInvertRudderStick = true`, **untested**). Upload the ground station, repeat S2
+   part A with the `cmd_*` columns (stick right → `cmd_rud` +, stick towards pilot →
+   `cmd_elev` +), and once the servos are linked: surface directions (`kReverse*`).
 3. Re-check the trim once the housing sits in the fuselage (S1 step 1).
 4. Flight day (planned 1 Dec, after the rain): **P1** checklist and flight programme
    (flights 1–2 stab off, 3 switch-on at height, 4–5 stab on). GPS fix and S1 steps
@@ -104,11 +105,13 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
   artefact of his VM setup, ignore. Watch it if a sensor ever misbehaves.
 - 3D-printed part: the **housing** for all electronics, motor mounted at its front;
   the Nano sits directly in the housing (range test v1 was done like that).
-- **Weight:** housing with electronics = **221.90 g** (Miloh, 29 Nov). Plus the balsa
-  airframe the take-off weight will very likely be **above 250 g**. The 250 g limit is
-  not about flying (hand launch is fine) but legal: above 250 g a liability insurance
-  is required (CLAUDE.md constraint 7). To clarify: does 221.90 g include the battery?
-  Does an existing liability insurance cover model aircraft > 250 g?
+- **Weight:** housing with electronics **and battery** = **221.90 g** (Miloh, 29 Nov).
+  That leaves **28 g** for wing, tail and fuselage – very tight (a 70 × 15 cm wing from
+  1.5 mm balsa alone is roughly 20–25 g). The 250 g limit is not about flying (hand
+  launch is fine) but legal: above 250 g a liability insurance is required (CLAUDE.md
+  constraint 7). To clarify **before the first flight**: weigh the finished plane; if
+  > 250 g, check whether the (family's) private liability insurance covers model
+  aircraft > 250 g.
 
 ## Firmware stages (overview)
 

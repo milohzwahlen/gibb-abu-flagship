@@ -22,7 +22,12 @@ constexpr uint32_t kSerialBaud = 115200;
 
 // Stick directions. If a stick works the wrong way round (e.g. throttle goes DOWN when
 // you push the stick up), set its value to true. Checked in bench test L1.
-constexpr bool kInvertRudderStick = false;
+// Convention (ADR-015): stick right = rudder command POSITIVE (nose right), stick towards
+// the pilot = elevator command POSITIVE (nose up).
+// Rudder true since S2 (29 Nov 2026): stick right moved the servo the same way as the
+// stabilisation does for "right wing down" (which is a NEGATIVE command) -> the stick
+// gave a negative command for "right".
+constexpr bool kInvertRudderStick = true;
 constexpr bool kInvertElevatorStick = false;
 constexpr bool kInvertThrottleStick = false;
 

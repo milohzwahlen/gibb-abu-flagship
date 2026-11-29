@@ -66,6 +66,7 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | **F2** servos on BEC power, Nano stable at 5 V VIN | real hardware, Miloh, 28 Nov 2026 | **passed** – with USB and 2 min battery only, brownouts 0 |
 | **F3** ESC arming + throttle, propeller off | real hardware, Miloh, 28 Nov 2026 | **passed** – motor reversed (2 wires swapped), now CCW seen from front |
 | **L1** radio link, arm/kill, failsafe | real hardware, Miloh, 29 Nov 2026 | **passed** – RSSI −25 … −51 dBm at 1 m, loss 0–1/s, failsafe and interlock work |
+| **S2** stabilisation directions (servos not linked) | real hardware, Miloh, 29 Nov 2026 | **passed** – stick, IMU and PID signs agree on both axes, failsafe beats stabilisation |
 | **S1** sensors (steps 1–3, 5, 6) | real hardware indoors, Miloh, 29 Nov 2026 | **passed** – pitch/roll signs correct, `kImuAxes` default kept, no drift in 5 min, baro reacts to 20 cm |
 | **L2** range test v1 (5 tests × 6 stations) | field, Miloh + Ben, 29 Nov 2026 | done – control < 10 % loss up to 75 m (T1), telemetry lost from ~100 m; `range-tests.md` |
 
@@ -75,10 +76,10 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
    in every situation, limit 119 m. **No further range tests, no long-range mode**
    (ADR-013): flights stay within 50 m. Still to write in `range-tests.md`: the
    interference source texts and the conclusion in the students' own words.
-2. S2 (29 Nov): rudder stick inverted and **verified** (`cmd_rud` + for stick right).
-   Elevator stick inverted too (`kInvertElevatorStick = true`, **untested**): upload the
-   ground station, check `cmd_elev` + for stick towards the pilot. Once the servos are
-   linked to the surfaces: surface directions (`kReverse*`) and S2 part B again.
+2. S2 passed (29 Nov) with both sticks inverted on the ground station: all command and
+   stabilisation signs verified. Positive command = servo horn turns left (from above,
+   cable from below). Open: when the servos are built in, check the surface directions
+   (elevator trailing edge up / rudder right for a positive command, else `kReverse*`).
    Analysis note: `lat`/`lon` are only valid with `gps_fix` 1.
 3. Re-check the trim once the housing sits in the fuselage (S1 step 1).
 4. Flight day (planned 1 Dec, after the rain): **P1** checklist and flight programme
@@ -122,7 +123,7 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | 1 | Servo + ESC outputs on the flagship (local test pattern) | **done** – F2, F3 passed on hardware |
 | 2 | Radio link ground → flagship, failsafe, link statistics | L1 passed, range test v1 done (~75 m reliable) |
 | 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | S1 partly passed (attitude, trim, baro); GPS fix open |
-| 4 | Stabilisation (PID), on/off from the ground | code ready, unit tested, **untested on hardware** (S2) |
+| 4 | Stabilisation (PID), on/off from the ground | S2 passed on the bench; gains untested in flight |
 | 5 | Telemetry logging to CSV on the laptop, plots | planned |
 
 ## Session log

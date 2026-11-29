@@ -6,6 +6,7 @@
 #include <Arduino.h>
 
 #include "attitude.h"
+#include "stabiliser.h"
 
 namespace flagship::flight {
 
@@ -42,6 +43,23 @@ constexpr control::AxisMap kImuAxes{/*forward=*/1, /*right=*/-2, /*down=*/-3};
 // housing is built into the fuselage (the fuselage's level is what counts).
 constexpr float kRollTrimDeg = 0.9f;
 constexpr float kPitchTrimDeg = 0.6f;
+
+// Stabilisation (stage 4, ADR-015). START VALUES - tuned in the flight tests.
+// Units: elevator / rudder command (-1000 .. +1000) per degree of error (kp), per
+// degree-second (ki) and per degree per second of rotation (kd).
+// How to read them: pitch kp 20 -> nose 10 deg too low gives elevator 200 (20 % of
+// the full deflection). kd 4 -> nose turning up at 50 deg/s gives -200 (brake).
+// Tuning in the field: plane wobbles / oscillates -> lower kp (and kd a little);
+// reacts too lazily -> raise kp. Change one value at a time, by about 30 %.
+constexpr control::PidGains kPitchGains{/*kp=*/20.0f, /*ki=*/5.0f, /*kd=*/4.0f,
+                                        /*integralLimit=*/200.0f, /*outputLimit=*/700.0f};
+// Roll with the rudder works slower than with ailerons (via yaw + dihedral), so more
+// kp and less I (an I part on roll can make the plane fly in slow circles).
+constexpr control::PidGains kRollGains{/*kp=*/25.0f, /*ki=*/2.0f, /*kd=*/3.0f,
+                                       /*integralLimit=*/150.0f, /*outputLimit=*/800.0f};
+constexpr control::StabiliserConfig kStabiliserConfig{
+    kPitchGains, kRollGains, /*maxPitchDeg=*/20.0f, /*maxRollDeg=*/30.0f,
+    /*pitchOffsetDeg=*/0.0f};
 
 // Failsafe: motor off if no valid control packet arrived for this long.
 constexpr uint32_t kLinkTimeoutMs = 500;

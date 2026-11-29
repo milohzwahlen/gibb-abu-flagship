@@ -13,3 +13,4 @@ session (date, what, who checked it).
 | 29 Nov 2026 | Claude Code | Range-test support: telemetry v2, RSSI expiry, mark lines, `tools/range_summary.py`, L2 procedure and protocol template `range-tests.md` | Miloh (pending) |
 | 29 Nov 2026 | Claude Code | Stage 3: sensor drivers, complementary filter, altitude and GPS logic with unit tests, telemetry v3, ground flight log, bench test S1, ADR-012 … ADR-014 | Miloh (pending hardware test) |
 | 29 Nov 2026 | Claude Code | Evaluated S1 logs (attitude signs, trim, barometer), set trim values, added GPS message counter, clarified the yaw step in S1 | Miloh (S1 steps 1–3, 5, 6 tested; rest pending) |
+| 29 Nov 2026 | Claude Code | Stage 4: stabilisation (angle mode, two PID controllers) with unit tests, robust sensor init (I2C bus clear, retries), `stab_active` telemetry, bench tests S2 and P1 (preflight + flight programme), ADR-015 | Miloh (pending hardware test) |

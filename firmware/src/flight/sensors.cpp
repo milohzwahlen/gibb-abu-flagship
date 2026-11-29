@@ -19,15 +19,36 @@ constexpr uint32_t kBaroIntervalMs = 40;     // 25 Hz (sensor set to 25 Hz)
 constexpr uint32_t kGpsPollIntervalMs = 20;  // look for new GPS data 50x per second
 constexpr uint8_t kGpsMinSatellites = 5;
 
-bool beginImu() {
+constexpr int kInitAttempts = 3;
+
+// Frees a "stuck" I2C bus. If the Nano restarts in the middle of a transfer (e.g. after
+// an upload, while the sensors stay powered), a sensor may still be sending a byte and
+// hold the data line SDA low. Then nobody can talk on the bus. Toggling the clock line
+// SCL up to 9 times lets the sensor finish its byte and release SDA.
+// OUTPUT_OPEN_DRAIN: the pin only pulls the line low, "high" comes from the pull-up
+// resistors on the sensor boards - like the I2C hardware itself does it.
+void clearI2cBus() {
+    pinMode(A4, INPUT_PULLUP);       // SDA
+    pinMode(A5, OUTPUT_OPEN_DRAIN);  // SCL
+    digitalWrite(A5, HIGH);
+    for (int i = 0; i < 9 && digitalRead(A4) == LOW; ++i) {
+        digitalWrite(A5, LOW);
+        delayMicroseconds(5);
+        digitalWrite(A5, HIGH);
+        delayMicroseconds(5);
+    }
+}
+
+// Returns nullptr when the IMU is ready, otherwise what went wrong (for the monitor).
+const char* beginImu() {
     if (!imu.begin(kI2cAddressImu)) {
-        return false;
+        return "no answer at 0x6B";
     }
     imu.deviceReset();
     const uint32_t start = millis();
     while (!imu.getDeviceReset()) {
-        if (millis() - start > 100) {
-            return false;
+        if (millis() - start > 200) {
+            return "reset timeout";
         }
         delay(1);
     }
@@ -44,7 +65,7 @@ bool beginImu() {
     imu.setAccelLP2Bandwidth(LSM6DSV16X_XL_STRONG);
     imu.enableGyroLP1Filter();
     imu.setGyroLP1Bandwidth(LSM6DSV16X_GY_ULTRA_LIGHT);
-    return true;
+    return nullptr;
 }
 
 bool beginBaro() {
@@ -74,12 +95,32 @@ bool beginGps() {
 }  // namespace
 
 void Sensors::begin() {
+    clearI2cBus();
     Wire.begin();  // SDA = A4, SCL = A5
     Wire.setClock(400000);
 
-    imuPresent_ = beginImu();
-    baroPresent_ = beginBaro();
-    gpsPresent_ = beginGps();
+    // Up to 3 attempts per sensor: on 29 Nov the IMU was once MISSING after an upload
+    // and fine after the next power-up (probably a stuck bus, see clearI2cBus()).
+    for (int attempt = 1; attempt <= kInitAttempts && !imuPresent_; ++attempt) {
+        const char* error = beginImu();
+        imuPresent_ = error == nullptr;
+        if (!imuPresent_) {
+            Serial.printf("sensors: IMU attempt %d failed: %s\n", attempt, error);
+            delay(50);
+        }
+    }
+    for (int attempt = 1; attempt <= kInitAttempts && !baroPresent_; ++attempt) {
+        baroPresent_ = beginBaro();
+        if (!baroPresent_) {
+            delay(50);
+        }
+    }
+    for (int attempt = 1; attempt <= kInitAttempts && !gpsPresent_; ++attempt) {
+        gpsPresent_ = beginGps();
+        if (!gpsPresent_) {
+            delay(50);
+        }
+    }
 
     Serial.printf("sensors: IMU %s, barometer %s, GPS %s\n", imuPresent_ ? "ok" : "MISSING",
                   baroPresent_ ? "ok" : "MISSING", gpsPresent_ ? "ok" : "MISSING");

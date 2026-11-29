@@ -125,13 +125,14 @@ constexpr const char* kCsvHeader =
 constexpr const char* kFlightLogHeader =
     "T,ground_ms,plane_ms,seq,roll_deg,pitch_deg,p_dps,q_dps,r_dps,alt_m,speed_ms,"
     "home_m,sats,fix,lat,lon,rssi_dbm,ctrl_rx,ctrl_lost,cmd_elev,cmd_rud,cmd_thr,"
-    "out_elev,out_rud,out_thr,armed,stab,motor_enabled,failsafe,imu_ok,baro_ok,gps_fix";
+    "out_elev,out_rud,out_thr,armed,stab,motor_enabled,failsafe,imu_ok,baro_ok,gps_fix,"
+    "stab_active";
 
 void printFlightLogLine(uint32_t groundMs, const protocol::TelemetryPacket& t,
                         const protocol::ControlPacket& sent) {
     const auto flag = [&](uint8_t bit) { return (t.flags & bit) ? 1 : 0; };
     Serial.printf("T,%lu,%lu,%u,%.2f,%.2f,%.1f,%.1f,%.1f,%.2f,%.2f,%.1f,%u,%u,%.7f,%.7f,"
-                  "%d,%u,%u,%d,%d,%u,%d,%d,%u,%d,%d,%d,%d,%d,%d,%d\n",
+                  "%d,%u,%u,%d,%d,%u,%d,%d,%u,%d,%d,%d,%d,%d,%d,%d,%d\n",
                   static_cast<unsigned long>(groundMs), static_cast<unsigned long>(t.uptimeMs),
                   t.header.sequence, t.rollCentiDeg / 100.0, t.pitchCentiDeg / 100.0,
                   t.rollRateDeciDps / 10.0, t.pitchRateDeciDps / 10.0, t.yawRateDeciDps / 10.0,
@@ -142,7 +143,7 @@ void printFlightLogLine(uint32_t groundMs, const protocol::TelemetryPacket& t,
                   flag(protocol::kTelemetryArmed), flag(protocol::kTelemetryStabilisation),
                   flag(protocol::kTelemetryMotorEnabled), flag(protocol::kTelemetryFailsafe),
                   flag(protocol::kTelemetryImuOk), flag(protocol::kTelemetryBaroOk),
-                  flag(protocol::kTelemetryGpsFix));
+                  flag(protocol::kTelemetryGpsFix), flag(protocol::kTelemetryStabActive));
 }
 
 void printCsvLine(uint32_t now, const protocol::ControlPacket& sent, bool linkOk,

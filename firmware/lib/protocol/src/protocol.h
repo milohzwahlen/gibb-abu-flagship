@@ -50,6 +50,8 @@ enum TelemetryFlags : uint8_t {
     kTelemetryImuOk = 1u << 4,          // IMU answers and the attitude is valid
     kTelemetryBaroOk = 1u << 5,         // barometer answers and the altitude is valid
     kTelemetryGpsFix = 1u << 6,         // GPS has a good 3D fix (position/speed valid)
+    kTelemetryStabActive = 1u << 7,     // stabilisation really running (requested, IMU ok,
+                                        // no failsafe) - out_* are then the PID's output
 };
 
 // The packets are "packed": no padding bytes between fields, so the byte layout is

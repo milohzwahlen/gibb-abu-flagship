@@ -101,6 +101,18 @@ float Pid::update(float error, float dtSeconds) {
     return clampValue(output, -gains_.outputLimit, gains_.outputLimit);
 }
 
+float Pid::updateWithRate(float error, float measuredRate, float dtSeconds) {
+    if (dtSeconds <= 0.0f) {
+        return 0.0f;
+    }
+    integral_ += error * dtSeconds * gains_.ki;
+    integral_ = clampValue(integral_, -gains_.integralLimit, gains_.integralLimit);
+    // error = setpoint - measurement, so with a constant setpoint the error changes
+    // with -measuredRate. That is why D has a minus here.
+    const float output = gains_.kp * error + integral_ - gains_.kd * measuredRate;
+    return clampValue(output, -gains_.outputLimit, gains_.outputLimit);
+}
+
 void Pid::reset() {
     integral_ = 0.0f;
     previousError_ = 0.0f;

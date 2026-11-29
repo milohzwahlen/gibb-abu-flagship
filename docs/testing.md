@@ -27,4 +27,5 @@ passed every level that applies to it.
 | `control` / `bench_motor` | 8 (arming, throttle limit, stop on any key, line endings ignored, 15 s command expiry) | passing |
 | `control` / `link` | 12 (packet loss per second incl. wrap-around and restart, failsafe, interlock, resume after short loss, clamping) | passing |
 | `control` / `ground_controls` | 7 (button debouncing, arm / stab toggles, throttle held at 0 while disarmed, kill) | passing |
+| `control` / `stabiliser` | 13 (PID with gyro-rate D, no derivative kick, active only with IMU + link, signs nose down → up elevator / right wing down → left rudder, stick → wanted angle, pitch offset, clamping, I part + reset, bad time steps) | passing |
 | `control` / `attitude`, `navigation` | 19 (axis mapping, accelerometer angles and signs, complementary filter, gyro bias, barometric altitude and zeroing, GPS distance, home position) | passing |

@@ -272,3 +272,42 @@ situation, so it keeps a safety margin of more than 2× to the limit.
   flagship's flash (`goals.md`) remains an option for stage 5 if time allows.
 - The IMU mounting (`kImuAxes`) and trim values are only known after bench test S1.
 
+## ADR-015 – Stabilisation: angle mode with two PID controllers, D from the gyro
+
+*29 Nov 2026*
+
+**Decision:**
+1. Stabilisation mode is **angle mode** (self-levelling): with stabilisation ON the
+   elevator stick sets the wanted pitch angle (±20°), the rudder stick the wanted bank
+   angle (±30°). Sticks centred → plane levels itself.
+2. Two PID controllers (`lib/control/stabiliser.*`, PID in `control.h`):
+   pitch error → elevator, roll error → **rudder** (no ailerons, ADR-001: rudder yaws
+   the plane, the dihedral turns that into roll). No yaw controller.
+3. The D part uses the **gyro rate** (p, q) directly instead of differentiating the
+   angle error (`Pid::updateWithRate`).
+4. Active only when requested **and** IMU ok **and** no failsafe. In failsafe the
+   surfaces go neutral as before (ADR-011) – no "stabilised glide" for now.
+5. Gains are constants in `src/flight/config.h`, start values pitch kp 20 / ki 5 / kd 4,
+   roll kp 25 / ki 2 / kd 3. Tuned between flights by re-flashing, not over the radio.
+6. Telemetry flag bit 7 `stab_active`; the ground log gets a column `stab_active`.
+   Packet layout unchanged (protocol stays v3).
+7. Flight programme: first flights with stabilisation OFF, first switch-on at safe
+   height with the button as "escape" (bench test P1).
+
+**Why:**
+- Angle mode gives the clearest difference in the VA comparison (with vs. without:
+  attitude variance), and it is what makes a small plane easier to fly.
+- D from the gyro: less noise and no jump of the surfaces when the stick moves; and it
+  is easy to explain ("the gyro measures how fast the plane turns, D brakes that").
+- Neutral surfaces in failsafe are already tested (L1); a stabilised glide with
+  untested gains could make a link loss worse.
+- Gain changes over the radio would need protocol and ground-station UI work – no time
+  before 3 Dec.
+
+**Risks / consequences:**
+- The start gains are estimates, not measured. The first switch-on in flight is the
+  real test; the pilot must be ready to switch it off.
+- Roll via rudder reacts slowly; too much roll kp can make the plane swing left-right.
+- The yaw sign (`r`) was not checked on hardware (S1 step 4); not used by the
+  controllers, only logged.
+

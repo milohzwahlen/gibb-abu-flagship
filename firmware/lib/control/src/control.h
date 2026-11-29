@@ -139,7 +139,16 @@ public:
     explicit Pid(const PidGains& gains) : gains_(gains) {}
 
     // error = setpoint - measurement. dtSeconds: time since the last call (> 0).
+    // D is computed from how fast the error changes.
     float update(float error, float dtSeconds);
+
+    // Same, but D uses a measured rate (e.g. the gyroscope: degrees per second) instead
+    // of differentiating the error. Better for the stabilisation: the gyro measures the
+    // rotation directly (no noise from subtracting two angles), and moving the stick
+    // (= changing the setpoint) gives no sudden jump ("derivative kick").
+    // measuredRate > 0 means the measurement is increasing, so D works against it.
+    float updateWithRate(float error, float measuredRate, float dtSeconds);
+
     void reset();
 
 private:

@@ -347,6 +347,107 @@ sensor not found → check its Qwiic cable).
 - No GPS fix after 10 minutes outside → is the GPS antenna (ceramic square) facing up,
   and nothing metal / carbon / battery on top of it?
 
+## S2 – Stabilisation on the bench (**propeller off**)
+
+**Prerequisite:** S1 steps 1–3 passed. Upload stage 4 to **both** boards (the ground
+station log has a new column `stab_active`):
+1. Flagship: battery first, then USB → `pio run -e flight -t upload`.
+2. Ground station: `pio run -e ground -t upload`.
+
+**Set-up:** plane complete, servos with horns / linkages to the surfaces, **propeller
+off**. Flagship battery out and in again, keep still for 2 s. Flagship USB in,
+`pio device monitor` in one terminal; ground station `pio device monitor` in a second
+one. The flagship status line now shows `stab off` / `stab ON` / `stab NO IMU` after
+`motor`. **Do not arm** in this test (not needed: the stabilisation also works
+disarmed, the motor stays off).
+
+Directions are always seen **from behind** the plane (as the pilot sees it).
+
+**Part A – directions with stabilisation OFF** (must be right before part B means
+anything):
+1. Pull the elevator stick **towards you** (= nose up). Ground CSV: `cmd_elev`
+   **positive**, and the elevator's trailing edge goes **up**.
+2. Rudder stick **right**. `cmd_rud` **positive**, the rudder's trailing edge goes
+   **right**.
+   - `cmd_*` has the wrong sign → `kInvertElevatorStick` / `kInvertRudderStick` in
+     `src/ground/config.h` to `true`, re-upload the ground station.
+   - `cmd_*` sign is right but the surface moves the wrong way → `kReverseElevator` /
+     `kReverseRudder` in `src/flight/config.h` to `true`, re-upload the flagship.
+
+**Part B – stabilisation ON** (press joystick 1; ground shows `> stabilisation ON`,
+flagship `stab ON`). Sticks released:
+3. *Level:* elevator and rudder stay near the centre (`out_elev`, `out_rud` within
+   about ±60; the I part slowly adds a little if the plane is not exactly level).
+4. *Nose down* by ~15°: elevator trailing edge goes **up** (`out_elev` about +300).
+   Nose up by ~15°: elevator goes **down**. Back to level → back to centre.
+5. *Right wing down* by ~15°: rudder trailing edge goes **left** (`out_rud` about
+   −375). Left wing down: rudder goes **right**.
+6. *Damping:* tip the nose down quickly and stop: while moving the elevator deflects
+   more than when holding still (D part reacts to the rotation speed).
+7. *Stick = wanted angle:* plane level, pull the elevator stick fully towards you →
+   elevator goes **up** (the plane "wants" +20° nose up). Rudder stick fully right →
+   rudder goes **right** (wants 30° right bank).
+8. *Switch off:* press joystick 1 again → `stab off`, surfaces follow the sticks
+   directly again (as in part A).
+9. *Failsafe beats stabilisation:* stab ON, unplug the ground station's USB → within
+   0.5 s `FAILSAFE`, surfaces **neutral** (also when the plane is tilted). Plug in
+   again → `stab ON` again (the button state starts at off after a restart of the
+   ground station – press once more).
+
+**If it fails:**
+- `stab NO IMU`: the IMU is missing or still calibrating → see S1 (`imu` must say `ok`).
+- Part B surfaces move the **wrong way** although part A is right → do NOT fly, tell
+  Claude Code (sign error in the stabilisation).
+- Surfaces buzz / jitter at rest with stab ON → note it; usually harmless noise of
+  a few µs. If clearly visible: lower `kd` in `src/flight/config.h`.
+
+## P1 – Preflight checklist and flight programme (flight day)
+
+**At home, the day before:**
+- [ ] S2 passed with the firmware that will fly (write down the commit: `git log -1`).
+- [ ] Flight battery and ground station battery / laptop charged (LiPo only in the bag).
+- [ ] **Weigh the complete plane with battery.** Above 250 g a liability insurance is
+      required (CLAUDE.md constraint 7) – do not fly until that is clarified.
+- [ ] Centre of gravity: plane balanced on two fingers at about 1/4 to 1/3 of the
+      chord from the leading edge (4–5 cm on the 15 cm chord). Nose heavy is safer
+      than tail heavy.
+- [ ] Laptop: `cd firmware`, both environments build, USB cable for the flagship
+      packed (for re-trimming or gain changes in the field).
+
+**At the field, before every flight:**
+1. Wind light (leaves barely move). Nobody within the 50 m flight area (ADR-013).
+2. Ground station on the laptop: `pio device monitor -f log2file` – **started before**
+   the flagship is switched on, and left running for the whole day.
+3. Type a mark so the flight can be found later, e.g. `flight 1 stab off` + Enter.
+4. Propeller on. Flagship battery in, plane **still for 2 s** (gyro calibration).
+5. Ground log `T,` lines: `imu_ok 1`, `baro_ok 1`, `failsafe 0`. `gps_fix` 1 if
+   possible (give it a few minutes outside; without fix the flight still works, only
+   speed / distance are missing).
+6. Control check, stab OFF: elevator and rudder move the right way (P1 = S2 part A).
+7. Stab check: stab ON, tilt the plane → surfaces counter-steer (S2 steps 4–5). Then
+   set stab as planned for this flight.
+8. Arm (joystick 2), throttle up briefly, throttle back to 0. Hand-launch into the wind
+   with moderate throttle, wings level.
+9. Fly about 2 minutes within 50 m. Land, **disarm**, battery out.
+
+**Flight programme** (VA needs data with and without stabilisation):
+
+| Flight | Stabilisation | Purpose |
+|---|---|---|
+| 1 | OFF | Trim: does it fly straight with sticks centred? Feeling for the controls. |
+| 2 | OFF | Data without stabilisation (straight lines, a few turns, one gust if any). |
+| 3 | OFF at launch, **ON at safe height** (> 15 m) | First test of the PID. Plane wobbles, turns away or dives → **press joystick 1 immediately** (stab off) and fly manually. |
+| 4 | ON | Data with stabilisation (same manoeuvres as flight 2). |
+| 5 | ON (or OFF if 3/4 went badly) | Repeat for a second data set. |
+
+**Between flights:** if the stabilisation wobbles, lower `kp` in `src/flight/config.h`
+by about 30 %; if it is too lazy, raise it by 30 %. Upload (battery first, then USB),
+note the change as a mark (`flight 4 pitch kp 14`).
+
+**If the link breaks off in the air:** after 0.5 s the flagship goes to failsafe (motor
+off, surfaces neutral) and glides down. `LOST` on the ground only means *telemetry*
+lost – control usually still arrives (range test v1).
+
 ## Recording flights (stage 3 on)
 
 Everything is collected automatically by the ground station. For every flight day:
@@ -359,13 +460,16 @@ Everything is collected automatically by the ground station. For every flight da
    ```
    grep '^T,' data/flights/2026-12-01-flights.log > data/flights/2026-12-01-flights.csv
    ```
+   Columns: see the `T,` header. `stab` = pilot switched stabilisation on,
+   `stab_active` = it was really running (stage 4); with `stab_active 1` the `out_*`
+   columns are the PID's output, `cmd_*` the stick. The `# mark` lines (flight names)
+   are in the `.log` file, not in the CSV.
 
 ## Planned tests (written when the firmware stage exists)
 
 | ID | Test | Firmware stage |
 |---|---|---|
-| S2 | Stabilisation on the bench: tilt the plane by hand, surfaces counter-steer | stage 4 |
-| P1 | Preflight checklist | before first flight |
+| – | (S2 and P1 are written above.) | |
 
 ## Results
 
@@ -380,4 +484,6 @@ Everything is collected automatically by the ground station. For every flight da
 | 29 Nov 2026 | L2 (v1) | done | 6 stations 10–125 m × T1–T5. Control < 10 % loss up to 75 m (T1), telemetry lost from ~100 m. Details: `range-tests.md`. Miloh + Ben. |
 | 29 Nov 2026 | S1 steps 1–3, 5, 6 | **passed** (indoors, Miloh) | Housing on the desk, battery + USB. Step 1 level: roll +0.9, pitch +0.6 → trim values set. Step 2 nose up ~30°: pitch +24…+28, q +22 while lifting, roll stays < 2°. Step 3 right wing down ~30°: roll +29…+31, p +19 while tilting, pitch < 1°. → `kImuAxes` default is correct. Step 5: roll/pitch constant to 0.1° over 5 min (gyro bias good). Step 6 with ~20 cm instead of 2 m: alt rises ~+0.15…0.17 m; at rest the reading slowly drifts −0.2 m in 5 min (weather, pressure falling before rain) – taken out by zeroing on arm. |
 | 29 Nov 2026 | S1 step 7 | open | Indoors (ground floor) 5 min: `fix 0 sat 0` – expected without sky view; repeat outside. Firmware now shows `msg` count to prove the GPS is sending. |
-| | S1 steps 4, 8, 9 | open | Step 4 (yaw) explained better; steps 8, 9 not done yet. |
+| 29 Nov 2026 | S1 step 4 (attempt 2) | **not possible** | After re-flashing (start #23) the status line showed `imu MISSING` from boot – no attitude data, yaw sign not checked. Barometer ok. `gps ok msg` rose by ~5.6/s → **GPS sends data** (indoors `sat 0`). Probable cause: I2C bus stuck after the upload reset (IMU powered through, interrupted transfer). Fix in stage 4: I2C bus clear + 3 init attempts with reason on the monitor. To re-check at the start of S2. Yaw (`r`) is not used by the stabilisation. |
+| | S1 steps 7, 8, 9 | open | GPS fix outside not possible (rain until flight day) → checked on the flight day (P1 step 5). Steps 8, 9 in S2 / P1. |
+| | S2 | | |

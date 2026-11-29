@@ -46,13 +46,20 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
   barometer work on hardware. GPS fix, yaw sign, arming reset and ground flight log
   still untested.
 - After S1 (29 Nov): trim roll 0.9° / pitch 0.6° set (housing on desk, re-check in the
-  fuselage), GPS message counter `msg` in the status line. **Untested on hardware.**
+  fuselage), GPS message counter `msg` in the status line. `msg` verified on hardware
+  (~5.6 messages/s indoors → GPS sends). Second S1 attempt: `imu MISSING` after the
+  upload (start #23) – probably a stuck I2C bus; GPS fix outside not possible (rain).
+- Stage-4 firmware (29 Nov, ADR-015): angle-mode stabilisation with two PID controllers
+  (`lib/control/stabiliser.*`, `Pid::updateWithRate`), active only with IMU ok and no
+  failsafe, status `stab ON/off/NO IMU`, telemetry bit `stab_active` + ground log
+  column. Sensor init with I2C bus clear and 3 attempts. Bench tests S2 and P1
+  (preflight + flight programme) written. **Untested on hardware.**
 
 ### Verified
 
 | What | How | Result |
 |---|---|---|
-| Unit tests (76) | `pio test -e native` | all passing |
+| Unit tests (89) | `pio test -e native` | all passing |
 | Flight + ground firmware compile | `pio run` with espressif32 6.13.0 | both SUCCESS; flash ~10 %, RAM ~10 % |
 | **G1** ground station: joysticks + buttons | real hardware, Miloh, 22 Nov 2026 | **passed** – all axes −1000 … +1000, 0 at rest, both buttons |
 | **F1** flagship: board + I2C sensors | real hardware, Miloh, 22 Nov 2026 | **passed** – 0x42, 0x47, 0x6B found |
@@ -68,11 +75,14 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
    in every situation, limit 119 m. **No further range tests, no long-range mode**
    (ADR-013): flights stay within 50 m. Still to write in `range-tests.md`: the
    interference source texts and the conclusion in the students' own words.
-2. Stage 3: S1 steps 1–3, 5, 6 passed. Flash the flagship again (trim + `msg`
-   counter), then the rest of **S1**: step 4 (yaw sign), step 7 GPS fix **outside**,
-   step 8 (arming resets alt/home), step 9 (`T,` lines on the ground station). Re-check
-   the trim once the housing sits in the fuselage.
-3. Stage 4: stabilisation (PID) on/off from the ground.
+2. Flash stage 4 to **both** boards. Check `imu ok` after the upload **and** after a
+   battery re-plug (IMU MISSING incident). Then bench test **S2** (control directions,
+   stabilisation directions, failsafe beats stabilisation).
+3. Re-check the trim once the housing sits in the fuselage (S1 step 1).
+4. Flight day (planned 1 Dec, after the rain): **P1** checklist and flight programme
+   (flights 1–2 stab off, 3 switch-on at height, 4–5 stab on). GPS fix and S1 steps
+   7–9 get checked there.
+5. Stage 5: plots for the VA from the `T,` CSV (with vs. without stabilisation).
 
 ### Open questions / risks
 
@@ -81,9 +91,15 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
   USB (documented in `bench-tests.md`).
 - PULSAR A-15 throttle range: factory default works (F3: arms on 1000 us, starts at
   10 % = 1100 us). No calibration needed so far.
-- Flagship boot waits up to 2 s for a serial monitor before starting the radio. After
-  an in-flight restart (brownout) this adds 2 s of failsafe. Consider starting the radio
-  first / not waiting without USB (seen in L1 step 8: ~8 s `LOST` incl. 3 s battery off).
+- Fixed in stage 3: the flagship no longer waits for a serial monitor at boot.
+- **IMU MISSING once after an upload** (29 Nov, start #23). Stage 4 adds I2C bus clear
+  and retries; if it ever happens on battery power alone, check the Qwiic cable. Without
+  IMU the plane flies manually only (`stab NO IMU`).
+- **Stabilisation gains are untested estimates** (ADR-015). First switch-on only at
+  safe height, button ready.
+- **GPS fix never seen yet** (indoors only, rain). The GPS sends data (`msg` rises).
+  First outdoor fix on the flight day; without fix the flight data lacks speed /
+  distance only.
 - I2C scan shows an extra `0x7E unknown device` on Miloh's setup (since 28 Nov). Miloh:
   artefact of his VM setup, ignore. Watch it if a sensor ever misbehaves.
 - 3D-printed part: the **housing** for all electronics, motor mounted at its front;
@@ -101,8 +117,8 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | 0 | Bring-up: banner, LED, I2C scan, joystick readout | **done** – G1, F1 passed on hardware |
 | 1 | Servo + ESC outputs on the flagship (local test pattern) | **done** – F2, F3 passed on hardware |
 | 2 | Radio link ground → flagship, failsafe, link statistics | L1 passed, range test v1 done (~75 m reliable) |
-| 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | code ready, unit tested, **untested on hardware** |
-| 4 | Stabilisation (PID), on/off from the ground | planned |
+| 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | S1 partly passed (attitude, trim, baro); GPS fix open |
+| 4 | Stabilisation (PID), on/off from the ground | code ready, unit tested, **untested on hardware** (S2) |
 | 5 | Telemetry logging to CSV on the laptop, plots | planned |
 
 ## Session log
@@ -118,3 +134,5 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | 29 Nov 2026 | Claude Code + Miloh + Ben | Range test v1 on the field, protocol filled in (draft observations) |
 | 29 Nov 2026 | Claude Code + Miloh | Range test place/weather, ADR-012 (3D printing back), ADR-013 (no long range, 50 m radius) |
 | 29 Nov 2026 | Claude Code | Stage 3 written: sensors, attitude filter, altitude, GPS, telemetry v3, flight log (untested on hardware) |
+| 29 Nov 2026 | Claude Code + Miloh | S1 partly passed (attitude signs, trim, drift, baro); trim set, GPS `msg` counter; IMU MISSING after upload |
+| 29 Nov 2026 | Claude Code | Stage 4 written: angle-mode stabilisation (PID), robust sensor init, S2 + P1, ADR-015 (untested on hardware) |

@@ -1,4 +1,4 @@
-// Flagship flight firmware - STAGE 3: radio link with failsafe + sensors.
+// Flagship flight firmware - STAGE 4: radio link with failsafe, sensors, stabilisation.
 //
 // What it does:
 //   - receives control packets from the ground station (ESP-NOW, 50 per second)
@@ -11,13 +11,16 @@
 //     packets per second, what the outputs really do, status flags
 //   - reads the sensors (stage 3): attitude from the IMU, altitude from the barometer,
 //     speed / position / distance from the GPS - all sent in the telemetry
+//   - stabilisation (stage 4): when switched on at the ground station and the IMU
+//     works, the sticks set the wanted attitude and two PID controllers move the
+//     surfaces (lib/control/src/stabiliser.h). Released sticks -> plane levels itself.
 //   - counts every start in flash (like stage 1) to detect brownouts
 //
 // Built-in LED: fast blink = FAILSAFE (no link), slow blink = link OK, on = motor enabled.
 //
 // After plugging in the battery: do NOT move the plane for 2 s (gyroscope calibration).
 //
-// PROPELLER OFF on the bench. Bench tests: docs/bench-tests.md, L1 and S1.
+// PROPELLER OFF on the bench. Bench tests: docs/bench-tests.md, L1, S1 and S2.
 
 #include <Arduino.h>
 #include <Preferences.h>
@@ -30,6 +33,7 @@
 #include "protocol.h"
 #include "pwm_output.h"
 #include "sensors.h"
+#include "stabiliser.h"
 
 namespace {
 
@@ -38,6 +42,9 @@ using flagship::control::FlightControl;
 using flagship::control::FlightOutputs;
 using flagship::control::LinkSecond;
 using flagship::control::LinkStats;
+using flagship::control::Stabiliser;
+using flagship::control::StabiliserInput;
+using flagship::control::stabilisationActive;
 using flagship::control::kPulseCenterUs;
 using flagship::control::kPulseMinUs;
 using flagship::control::surfaceToPulseUs;
@@ -51,6 +58,7 @@ PwmOutput rudder(kPinRudder, kPwmChannelRudder);
 
 FlightControl flightControl(kLinkTimeoutMs);
 Sensors sensors;
+Stabiliser stabiliser(kStabiliserConfig);
 
 // --- data shared with the radio callback --------------------------------------------
 //
@@ -96,7 +104,9 @@ uint32_t lastTelemetryMs = 0;
 uint32_t lastStatusMs = 0;
 LinkSecond lastControlSecond;
 bool lastArmed = false;
-bool lastStab = false;
+bool lastStab = false;     // stabilisation requested by the ground station
+bool stabActive = false;   // ... and really running (IMU ok, no failsafe)
+uint32_t lastStabMicros = 0;
 
 void sendTelemetry(uint32_t now, const FlightOutputs& out) {
     protocol::TelemetryPacket t{};
@@ -127,7 +137,8 @@ void sendTelemetry(uint32_t now, const FlightOutputs& out) {
               (out.failsafe ? protocol::kTelemetryFailsafe : 0) |
               (d.imuOk ? protocol::kTelemetryImuOk : 0) |
               (d.baroOk ? protocol::kTelemetryBaroOk : 0) |
-              (d.gpsFix ? protocol::kTelemetryGpsFix : 0);
+              (d.gpsFix ? protocol::kTelemetryGpsFix : 0) |
+              (stabActive ? protocol::kTelemetryStabActive : 0);
     protocol::seal(t, telemetrySequence++);
     radio::send(&t, sizeof(t));
 }
@@ -135,7 +146,7 @@ void sendTelemetry(uint32_t now, const FlightOutputs& out) {
 void printStatus(uint32_t now, const FlightOutputs& out) {
     const SensorData& d = sensors.data();
     Serial.printf("start #%lu brownouts %lu | up %4lu s | %s rssi %4d rx %2u lost %2u | "
-                  "motor %-10s | "
+                  "motor %-10s | stab %-6s | "
                   "imu %s roll %+6.1f pitch %+6.1f p %+6.1f q %+6.1f r %+6.1f | "
                   "baro %s alt %+6.2f m | "
                   "gps %s msg %5lu fix %u sat %2u %s spd %4.1f m/s home %6.1f m\n",
@@ -145,6 +156,7 @@ void printStatus(uint32_t now, const FlightOutputs& out) {
                   out.failsafe ? "FAILSAFE" : "link OK ", radio::lastRssiDbm(),
                   lastControlSecond.received, lastControlSecond.lost,
                   out.motorEnabled ? "enabled" : (lastArmed ? "WAIT THR 0" : "off"),
+                  stabActive ? "ON" : (lastStab ? "NO IMU" : "off"),
                   d.imuOk ? "ok" : (sensors.imuPresent() ? "cal" : "MISSING"), d.rollDeg,
                   d.pitchDeg, d.ratesDps.x, d.ratesDps.y, d.ratesDps.z,
                   d.baroOk ? "ok" : (sensors.baroPresent() ? "cal" : "MISSING"), d.altitudeM, sensors.gpsPresent() ? "ok" : "MISSING",
@@ -181,7 +193,7 @@ void setup() {
     // simply lost - the status line repeats every second anyway.
     Serial.begin(kSerialBaud);
     Serial.println();
-    Serial.println("=== Flagship flight firmware - stage 3 (radio + sensors) ===");
+    Serial.println("=== Flagship flight firmware - stage 4 (radio + sensors + stabilisation) ===");
     Serial.printf("Start #%lu, brownouts so far: %lu\n", static_cast<unsigned long>(bootCount),
                   static_cast<unsigned long>(brownoutCount));
     if (!radio::begin(&onRadioPacket)) {
@@ -223,7 +235,31 @@ void loop() {
     sensors.update(now);
 
     // Failsafe, interlock and clamping all happen in FlightControl (unit tested).
-    const FlightOutputs out = flightControl.outputs(now);
+    FlightOutputs out = flightControl.outputs(now);
+
+    // Stabilisation: replaces the stick -> surface commands by the PID output.
+    // In failsafe or without IMU it is off, the surfaces then follow FlightControl.
+    const uint32_t nowMicros = micros();
+    const float dtS = static_cast<float>(nowMicros - lastStabMicros) * 1e-6f;
+    lastStabMicros = nowMicros;
+    const SensorData& d = sensors.data();
+    stabActive = stabilisationActive(lastStab, d.imuOk, out.failsafe);
+    if (stabActive) {
+        StabiliserInput in;
+        in.elevatorStick = out.elevator;  // the stick commands from the ground station
+        in.rudderStick = out.rudder;
+        in.rollDeg = d.rollDeg;
+        in.pitchDeg = d.pitchDeg;
+        in.rollRateDps = d.ratesDps.x;
+        in.pitchRateDps = d.ratesDps.y;
+        in.dtS = dtS;
+        const auto stab = stabiliser.update(in);
+        out.elevator = stab.elevator;
+        out.rudder = stab.rudder;
+    } else {
+        stabiliser.reset();
+    }
+
     const int16_t elevatorCmd = kReverseElevator ? static_cast<int16_t>(-out.elevator) : out.elevator;
     const int16_t rudderCmd = kReverseRudder ? static_cast<int16_t>(-out.rudder) : out.rudder;
     elevator.writeMicroseconds(surfaceToPulseUs(elevatorCmd));

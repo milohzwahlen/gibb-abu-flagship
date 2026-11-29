@@ -14,6 +14,11 @@ const uint8_t kBroadcastAddress[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 
 ReceiveHandler userHandler = nullptr;
 volatile int8_t rssiDbm = 0;
+volatile uint32_t rssiMs = 0;  // when rssiDbm was measured (millis)
+
+// An RSSI value older than this is reported as 0 ("nothing received"), so a lost link
+// never shows an old, good-looking signal strength.
+constexpr uint32_t kRssiMaxAgeMs = 1000;
 
 void onReceive(const uint8_t* /*mac*/, const uint8_t* data, int length) {
     if (userHandler != nullptr) {
@@ -42,6 +47,7 @@ void IRAM_ATTR onAnyFrame(void* buffer, wifi_promiscuous_pkt_type_t type) {
         return;
     }
     rssiDbm = static_cast<int8_t>(packet->rx_ctrl.rssi);
+    rssiMs = millis();
 }
 
 }  // namespace
@@ -93,7 +99,13 @@ bool send(const void* data, size_t length) {
 }
 
 int8_t lastRssiDbm() {
-    return rssiDbm;
+    const uint32_t measuredMs = rssiMs;
+    const int8_t value = rssiDbm;
+    const int32_t ageMs = static_cast<int32_t>(millis() - measuredMs);
+    if (measuredMs == 0 || ageMs > static_cast<int32_t>(kRssiMaxAgeMs)) {
+        return 0;
+    }
+    return value;
 }
 
 }  // namespace flagship::radio

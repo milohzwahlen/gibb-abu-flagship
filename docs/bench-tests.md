@@ -213,11 +213,74 @@ motor taped to the table. Servo horns on, pushrods not connected.
 - Motor does not stop in step 7 → **unplug the battery immediately** and tell Claude
   Code. Do not continue.
 
+## L2 – Range tests on the ground (≥ 5 test runs)
+
+Measures how far the radio link reaches and what disturbs it. This is a measurement,
+not a pass/fail test. Results go into `range-tests.md` (VA measurement protocol).
+
+**Prerequisite:** L1 passed. **Both boards on the current stage-2 firmware** (upload both
+again: the packet format changed to v2 on 29 Nov 2026 – a board with the old firmware
+is ignored by the other). Flagship battery charged.
+
+**Safety:** propeller off. The flagship stays **disarmed** the whole time (never press
+joystick 2). When the link breaks, the flagship goes to failsafe – that is expected.
+
+**Place:** open field with free line of sight for ≥ 200 m (e.g. sports field). Two
+people: Miloh at the laptop, Ben carries the flagship. Phones to talk.
+
+**Distances:** decide beforehand how you measure them (tape measure, field markings,
+or a phone map app with "measure distance"). Suggested steps: 10, 25, 50, 75, 100, 150,
+200 m … until the link is `LOST`.
+
+**Start logging** (ground station on the laptop):
+```
+cd firmware
+pio device monitor -f log2file
+```
+Everything the monitor shows is also written to a file
+`platformio-device-monitor-<date>-<time>.log` in the `firmware` folder.
+
+**Procedure per test run** (5 runs, see `range-tests.md` for what changes per run):
+1. Ben stands at the first distance with the flagship, holds still and says "ready".
+2. Miloh types a mark in the monitor and presses Enter, e.g. `T1 10m`. The monitor does
+   not show the typed letters, but after Enter a line `# mark,<time>,T1 10m` appears.
+3. Wait **20 seconds** (20 CSV lines). Then Ben walks to the next distance → step 1.
+4. When the line shows `LOST`: Ben walks back slowly until it is `OK` again, Miloh
+   marks e.g. `T1 back 180m`. Then end the run.
+
+| Run | What changes (interference source) |
+|---|---|
+| T1 | Reference: line of sight, flagship at ~1 m, board facing the ground station |
+| T2 | Flagship lying **on the ground** |
+| T3 | Ben turns his **back** to the ground station (body between the boards) |
+| T4 | Flagship board **turned 90°** (standing on its edge) |
+| T5 | Ground station next to a **building with Wi-Fi** (or many phones/hotspots nearby) |
+
+**Afterwards:**
+1. Stop the monitor (Ctrl+C). Move the log file to `data/range-tests/` and give it a
+   clear name, e.g. `2026-11-30-sportplatz.log`.
+2. Create the tables:
+   ```
+   python3 tools/range_summary.py data/range-tests/2026-11-30-sportplatz.log
+   ```
+   It prints one Markdown row per mark (the first 3 s after each mark are skipped,
+   while Ben is still settling). Paste them into `range-tests.md`.
+3. Give Claude Code the log file → evaluation of the interference sources together.
+
+**Expected:** at 10 m RSSI about −40 … −55 dBm and ~0 % loss. Loss rises clearly below
+about −85 dBm. Line-of-sight range typically 100–250 m; body and ground reduce it a lot.
+
+**If something is odd:**
+- `LOST` already at a few metres → is the flagship on stage-2 firmware v2? Is its LED
+  blinking slowly (link OK) before you start?
+- RSSI column 0 while `OK` → RSSI measurement not working, tell Claude Code (loss values
+  are still valid).
+- No `# mark` line after Enter → click into the monitor window first, then type.
+
 ## Planned tests (written when the firmware stage exists)
 
 | ID | Test | Firmware stage |
 |---|---|---|
-| L2 | Range test on the ground (≥ 5 measurements) | stage 2 |
 | S1 | Sensor readout: attitude, altitude, GPS fix outdoors | stage 3 |
 | S2 | Stabilisation on the bench: tilt the plane by hand, surfaces counter-steer | stage 4 |
 | P1 | Preflight checklist | before first flight |
@@ -232,3 +295,4 @@ motor taped to the table. Servo horns on, pushrods not connected.
 | 28 Nov 2026 | F2 part B (battery only) | **passed** | ~2 min on battery only, no fast blink seen; after plugging USB the first status line shows `up 119 s`, `start #0 (brownouts 0)` → no restart. Tested by Miloh. |
 | 28 Nov 2026 | F3 | **passed** | Arming, throttle 10/20/30 %, stop on space, 15 s timeout and USB-pull stop all as described. Motor first turned clockwise seen from the front; two motor–ESC wires swapped → now **counter-clockwise seen from the front** (correct for a tractor propeller). Tested by Miloh. |
 | 29 Nov 2026 | L1 | **passed** (all 8 steps, Miloh) | At ~1 m: `link OK` the whole time, RSSI −25 … −51 dBm both ways, loss 0–1 packets/s, `tlm_rx` 9–10/s. Sticks → servos (`cmd_*` = `out_*`), throttle held at 0 while disarmed, arm/kill and incremental throttle work, throttle direction correct (no inversion). Step 6: stab toggles ON/OFF (`stab` 1/0). Step 7 failsafe passed per Miloh. Step 8 interlock: after the flagship restart `armed 1`, `cmd_thr 247…1000` but `motor_enabled 0`, `out_thr 0` → motor stayed off; released by disarm + arm. Flagship restart took ~8 s of `LOST` (battery off ~3 s + boot incl. 2 s serial wait). Servo directions (stick → servo horn, seen from above, cable from below): elevator stick up → servo left, down → right; rudder stick left → left, right → right. |
+| | L2 | | see `range-tests.md` |

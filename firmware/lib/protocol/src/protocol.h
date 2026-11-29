@@ -19,7 +19,7 @@ namespace flagship::protocol {
 
 // Increase whenever a packet layout changes. Packets with another version are rejected,
 // so an old firmware on one board cannot misinterpret data from a newer one.
-constexpr uint8_t kVersion = 1;
+constexpr uint8_t kVersion = 2;  // v2: TelemetryPacket got controlPacketsReceived
 
 // Wi-Fi channel (1..13) used by both boards. They must be on the same channel to hear
 // each other. If a range test shows a lot of interference (e.g. a busy Wi-Fi network
@@ -86,6 +86,7 @@ struct TelemetryPacket {
     int32_t distanceFromHomeCm;  // GPS distance from the take-off point
     uint8_t gpsSatellites;
     int8_t linkRssiDbm;          // signal strength of the received control packets
+    uint16_t controlPacketsReceived; // valid control packets received during the last second
     uint16_t controlPacketsLost; // lost control packets during the last second
     int16_t elevatorOut;         // what the flagship actually sends to the servos
     int16_t rudderOut;

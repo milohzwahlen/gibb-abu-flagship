@@ -6,6 +6,8 @@
 //   2. 50 times per second: read sticks and buttons, send a control packet (ESP-NOW)
 //   3. receives the telemetry of the flagship (10 per second)
 //   4. once per second prints one CSV line with the link statistics (for range tests)
+//   5. range test marks: type a text in the serial monitor and press Enter (e.g. "50m")
+//      -> a line "# mark,<time_s>,50m" appears in the log (see tools/range_summary.py)
 //
 // Controls (ADR-006):
 //   joystick 1 (right): left/right = rudder, up/down = elevator, press = stabilisation
@@ -110,7 +112,7 @@ bool isPressed(uint8_t pin) {
 // --- serial output ------------------------------------------------------------------
 
 constexpr const char* kCsvHeader =
-    "time_s,link,ctrl_rssi_dbm,ctrl_lost,tlm_rssi_dbm,tlm_rx,tlm_lost,"
+    "time_s,link,ctrl_rssi_dbm,ctrl_rx,ctrl_lost,tlm_rssi_dbm,tlm_rx,tlm_lost,"
     "armed,stab,cmd_elev,cmd_rud,cmd_thr,out_elev,out_rud,out_thr,motor_enabled,failsafe";
 
 void printCsvLine(uint32_t now, const protocol::ControlPacket& sent, bool linkOk,
@@ -120,9 +122,10 @@ void printCsvLine(uint32_t now, const protocol::ControlPacket& sent, bool linkOk
         Serial.println(kCsvHeader);  // repeat the header so it is always on screen
     }
     // Values measured by the flagship are only meaningful while the link is OK.
-    Serial.printf("%lu,%s,%d,%u,%d,%u,%u,%d,%d,%d,%d,%u,%d,%d,%u,%d,%d\n",
+    Serial.printf("%lu,%s,%d,%u,%u,%d,%u,%u,%d,%d,%d,%d,%u,%d,%d,%u,%d,%d\n",
                   static_cast<unsigned long>(now / 1000), linkOk ? "OK" : "LOST",
-                  linkOk ? t.linkRssiDbm : 0, linkOk ? t.controlPacketsLost : 0,
+                  linkOk ? t.linkRssiDbm : 0, linkOk ? t.controlPacketsReceived : 0,
+                  linkOk ? t.controlPacketsLost : 0,
                   radio::lastRssiDbm(), tlmRx, tlmLost,
                   (sent.flags & protocol::kFlagArmed) ? 1 : 0,
                   (sent.flags & protocol::kFlagStabilisation) ? 1 : 0, sent.elevator,
@@ -130,6 +133,25 @@ void printCsvLine(uint32_t now, const protocol::ControlPacket& sent, bool linkOk
                   linkOk ? t.rudderOut : 0, linkOk ? t.throttleOut : 0,
                   (linkOk && (t.flags & protocol::kTelemetryMotorEnabled)) ? 1 : 0,
                   linkOk ? ((t.flags & protocol::kTelemetryFailsafe) ? 1 : 0) : 1);
+}
+
+// Range test marks: collects typed characters until Enter, then prints them as a
+// comment line. The marks split the log into measurements (one per distance).
+void handleMarkInput(uint32_t now) {
+    static char text[32];
+    static size_t length = 0;
+    while (Serial.available() > 0) {
+        const char c = static_cast<char>(Serial.read());
+        if (c == '\r' || c == '\n') {
+            if (length > 0) {
+                text[length] = '\0';
+                Serial.printf("# mark,%lu,%s\n", static_cast<unsigned long>(now / 1000), text);
+                length = 0;
+            }
+        } else if (length < sizeof(text) - 1 && c != ',') {
+            text[length++] = c;  // commas would break the CSV, so they are skipped
+        }
+    }
 }
 
 uint32_t lastSendMs = 0;
@@ -206,6 +228,8 @@ void loop() {
     const bool secondDone = telemetryStats.update(now);
     const flagship::control::LinkSecond tlm = telemetryStats.lastSecond();
     portEXIT_CRITICAL(&shared);
+
+    handleMarkInput(now);
 
     if (secondDone) {
         printCsvLine(now, lastSent, linkOk, telemetry, tlm.received, tlm.lost);

@@ -96,6 +96,7 @@ void sendTelemetry(uint32_t now, const FlightOutputs& out) {
     protocol::TelemetryPacket t{};
     t.uptimeMs = now;
     t.linkRssiDbm = radio::lastRssiDbm();
+    t.controlPacketsReceived = lastControlSecond.received;
     t.controlPacketsLost = lastControlSecond.lost;
     t.elevatorOut = out.elevator;
     t.rudderOut = out.rudder;

@@ -10,3 +10,4 @@ session (date, what, who checked it).
 | 21 Nov 2026 | Claude (claude.ai) | Repository scaffold: CLAUDE.md, docs, platformio.ini, protocol and control libraries with unit tests, stage-0 bring-up firmware, CI workflow | Miloh (pending) |
 | 22 Nov 2026 | Claude Code | `.gitignore`, PlatformIO version pin, progress/bench-test updates, stage-1 firmware (servo + ESC outputs) and bench tests F2/F3 | Miloh (stage 1 pending hardware test) |
 | 28 Nov 2026 | Claude Code | Stage-2 radio link: ESP-NOW wrapper, ground station and flight firmware, failsafe/interlock and link statistics logic with unit tests, bench test L1, ADR-011 | Miloh (pending hardware test) |
+| 29 Nov 2026 | Claude Code | Range-test support: telemetry v2, RSSI expiry, mark lines, `tools/range_summary.py`, L2 procedure and protocol template `range-tests.md` | Miloh (pending) |

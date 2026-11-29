@@ -34,6 +34,10 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
   sends sticks 50 Hz and prints a CSV line per second, flagship with failsafe + motor
   interlock (`lib/control/link.*`), telemetry 10 Hz with RSSI and packet loss, ground
   input logic (`lib/control/ground_controls.*`). Bench test L1 written.
+- Range-test support (29 Nov): telemetry v2 with `controlPacketsReceived`, RSSI reported
+  as 0 when older than 1 s, `# mark` lines typed in the ground monitor,
+  `tools/range_summary.py`, protocol template `range-tests.md`, bench test L2.
+  **Untested on hardware.**
 
 ### Verified
 
@@ -49,7 +53,8 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 
 ### Next steps
 
-1. Range tests **L2** (≥ 5 measurements, CSV from the ground station monitor).
+1. Upload the new stage-2 firmware to **both** boards (packet format v2), then range
+   tests **L2** (5 runs, `bench-tests.md`), fill in `range-tests.md`.
 2. Stage 3: sensors (attitude, altitude, GPS) into the telemetry.
 
 ### Open questions / risks
@@ -62,8 +67,6 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 - Flagship boot waits up to 2 s for a serial monitor before starting the radio. After
   an in-flight restart (brownout) this adds 2 s of failsafe. Consider starting the radio
   first / not waiting without USB (seen in L1 step 8: ~8 s `LOST` incl. 3 s battery off).
-- The RSSI columns keep the last value while the link is `LOST` (e.g. `tlm_rssi -27`).
-  Keep in mind when evaluating range tests.
 - I2C scan shows an extra `0x7E unknown device` on Miloh's setup (since 28 Nov). Miloh:
   artefact of his VM setup, ignore. Watch it if a sensor ever misbehaves.
 - No 3D printing any more (ADR-009): the VA goal "Modellieren und 3D-Druck" must be
@@ -89,3 +92,4 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | 22 Nov 2026 | Claude Code + Miloh | G1/F1 passed, exact hole plan, `.gitignore`, platform pinned to 6.13.0, stage 1 started |
 | 28 Nov 2026 | Claude Code + Miloh | F2 and F3 passed, motor direction reversed; stage 2 written (untested on hardware) |
 | 29 Nov 2026 | Claude Code + Miloh | L1 passed (radio link, arm/kill, stab toggle, failsafe, interlock) |
+| 29 Nov 2026 | Claude Code | Range-test support (telemetry v2, marks, summary tool, L2 procedure) |

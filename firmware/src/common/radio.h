@@ -28,7 +28,7 @@ bool begin(ReceiveHandler handler);
 bool send(const void* data, size_t length);
 
 // Signal strength of the last ESP-NOW packet received, in dBm (negative: -30 = very
-// strong, -90 = at the limit). 0 means "nothing received yet".
+// strong, -90 = at the limit). 0 means "nothing received in the last second".
 int8_t lastRssiDbm();
 
 }  // namespace flagship::radio

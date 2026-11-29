@@ -3,11 +3,11 @@
 Living status of the project. **Update at the end of every work session.** The next
 session (human or Claude) starts by reading this file.
 
-## Status – 28 Nov 2026
+## Status – 29 Nov 2026
 
-Stages 0 and 1 work on real hardware (G1, F1, F2, F3 passed). Stage-2 firmware (radio
-link, failsafe, link statistics) is written and unit tested, **not yet tested on
-hardware** – next is bench test L1.
+Stages 0 and 1 work on real hardware (G1, F1, F2, F3 passed). Stage 2 (radio link,
+failsafe, link statistics) passed bench test L1 on 29 Nov 2026 (steps 6 and 8 still to
+confirm).
 
 ### Done
 
@@ -46,11 +46,11 @@ hardware** – next is bench test L1.
 | **F1** flagship: board + I2C sensors | real hardware, Miloh, 22 Nov 2026 | **passed** – 0x42, 0x47, 0x6B found |
 | **F2** servos on BEC power, Nano stable at 5 V VIN | real hardware, Miloh, 28 Nov 2026 | **passed** – with USB and 2 min battery only, brownouts 0 |
 | **F3** ESC arming + throttle, propeller off | real hardware, Miloh, 28 Nov 2026 | **passed** – motor reversed (2 wires swapped), now CCW seen from front |
+| **L1** radio link, arm/kill, failsafe | real hardware, Miloh, 29 Nov 2026 | **passed** – RSSI −25 … −51 dBm at 1 m, loss 0–1/s; steps 6, 8 to confirm |
 
 ### Next steps
 
-1. Upload stage 2 to both boards and run bench test **L1** (sticks → servos, arm/kill,
-   failsafe, interlock). **Propeller off.**
+1. Confirm L1 step 6 (stab toggle) and step 8 (motor interlock after flagship restart).
 2. Then range tests **L2** (≥ 5 measurements, CSV from the ground station monitor).
 3. Stage 3: sensors (attitude, altitude, GPS) into the telemetry.
 3. Report results → Claude Code updates this file and starts stage 2 (radio link).
@@ -73,7 +73,7 @@ hardware** – next is bench test L1.
 |---|---|---|
 | 0 | Bring-up: banner, LED, I2C scan, joystick readout | **done** – G1, F1 passed on hardware |
 | 1 | Servo + ESC outputs on the flagship (local test pattern) | **done** – F2, F3 passed on hardware |
-| 2 | Radio link ground → flagship, failsafe, link statistics | code ready, unit tested, **untested on hardware** |
+| 2 | Radio link ground → flagship, failsafe, link statistics | L1 passed on hardware (steps 6, 8 to confirm), range tests L2 open |
 | 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | planned |
 | 4 | Stabilisation (PID), on/off from the ground | planned |
 | 5 | Telemetry logging to CSV on the laptop, plots | planned |
@@ -86,3 +86,4 @@ hardware** – next is bench test L1.
 | 21 Nov 2026 | Claude (claude.ai) | No 3D printing (ADR-009), Linux dev setup with udev rules |
 | 22 Nov 2026 | Claude Code + Miloh | G1/F1 passed, exact hole plan, `.gitignore`, platform pinned to 6.13.0, stage 1 started |
 | 28 Nov 2026 | Claude Code + Miloh | F2 and F3 passed, motor direction reversed; stage 2 written (untested on hardware) |
+| 29 Nov 2026 | Claude Code + Miloh | L1 passed (radio link, arm/kill, failsafe); steps 6 and 8 to confirm |

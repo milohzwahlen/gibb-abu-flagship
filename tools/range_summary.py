@@ -9,8 +9,10 @@ Every mark starts a new measurement; all seconds until the next mark belong to i
 Usage:
     python3 tools/range_summary.py <logfile> [--skip 3]
 
-Output: one Markdown table row per measurement, ready to paste into the range test
-protocol (docs/range-tests.md). Only the Python standard library is used.
+Marks in the form "<distance>m T<test>" (e.g. "50m T3") are grouped into one table
+per test (T1 .. T5), sorted by distance - ready to paste into docs/range-tests.md.
+Other marks (e.g. "back 180m") are listed in an extra table at the end.
+Only the Python standard library is used.
 
 Packet loss in percent = lost / (received + lost). "LOST s" counts the seconds in which
 the ground station received no telemetry at all.
@@ -18,6 +20,7 @@ the ground station received no telemetry at all.
 
 import argparse
 import csv
+import re
 import sys
 from dataclasses import dataclass, field
 
@@ -85,11 +88,29 @@ def main():
     if not measurements:
         sys.exit("No '# mark' lines found. Type e.g. '50m' + Enter in the monitor.")
 
-    print("| Mark | Seconds | Plane RSSI (dBm) | Control loss | Ground RSSI (dBm) "
-          "| Telemetry loss | LOST s |")
-    print("|---|---|---|---|---|---|---|")
+    # Sort marks like "50m T3" into tests; everything else goes to "other".
+    pattern = re.compile(r"^\s*(\d+)\s*m\s+T(\d+)\s*$", re.IGNORECASE)
+    tests = {}
+    other = []
     for m in measurements:
-        print(summarise(m, args.skip))
+        match = pattern.match(m.label)
+        if match:
+            tests.setdefault(int(match.group(2)), []).append((int(match.group(1)), m))
+        else:
+            other.append(m)
+
+    def table(title, items):
+        print(f"\n### {title}\n")
+        print("| Mark | Seconds | Plane RSSI (dBm) | Control loss | Ground RSSI (dBm) "
+              "| Telemetry loss | LOST s |")
+        print("|---|---|---|---|---|---|---|")
+        for m in items:
+            print(summarise(m, args.skip))
+
+    for test in sorted(tests):
+        table(f"T{test}", [m for _, m in sorted(tests[test], key=lambda item: item[0])])
+    if other:
+        table("Other marks", other)
 
 
 if __name__ == "__main__":

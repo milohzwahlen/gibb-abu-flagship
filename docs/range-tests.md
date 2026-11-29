@@ -18,8 +18,17 @@ generated with `python3 tools/range_summary.py <logfile>` and pasted in.
 | Radio channel | 1 (`protocol::kRadioChannel`) |
 | Ground station | Nano ESP32 on the laptop's USB, height above ground: … m |
 | Flagship | Nano ESP32 on battery, height above ground: … m, propeller off, **disarmed** |
-| How distance was measured | (tape / phone map app / field markings) |
+| How distance was measured | Google Earth ruler tool: stations = landmarks at known distance from the ground station spot (list below) |
 | People | Miloh (laptop, marks), Ben (carries the flagship) |
+
+**Stations** (from Google Earth):
+
+| Station | Landmark | Distance (m) |
+|---|---|---|
+| 1 | | |
+
+**Method:** at every station all 5 tests are done one after the other (20 s each), so
+the conditions (place, weather, battery) are the same for all tests at that distance.
 
 ## Columns
 
@@ -30,7 +39,7 @@ generated with `python3 tools/range_summary.py <logfile>` and pasted in.
 - **Ground RSSI** / **Telemetry loss**: the same for the way back (flagship → ground).
 - **LOST s**: seconds without any telemetry on the ground (= link completely gone).
 
-## Test 1 – Reference: line of sight, both at ~1 m, flagship facing the ground station
+## Test 1 – Reference: line of sight, flagship at ~1 m, board flat, carrier facing the ground station
 
 | Mark | Seconds | Plane RSSI (dBm) | Control loss | Ground RSSI (dBm) | Telemetry loss | LOST s |
 |---|---|---|---|---|---|---|
@@ -48,13 +57,13 @@ generated with `python3 tools/range_summary.py <logfile>` and pasted in.
 |---|---|---|---|---|---|---|
 | | | | | | | |
 
-## Test 4 – Antenna orientation (flagship board turned 90°, standing on its edge)
+## Test 4 – Antenna orientation (board turned 90°, standing on its edge)
 
 | Mark | Seconds | Plane RSSI (dBm) | Control loss | Ground RSSI (dBm) | Telemetry loss | LOST s |
 |---|---|---|---|---|---|---|
 | | | | | | | |
 
-## Test 5 – Wi-Fi nearby (ground station next to a building / busy Wi-Fi area)
+## Test 5 – Wi-Fi nearby (2.4 GHz phone hotspot streaming video next to the ground station)
 
 | Mark | Seconds | Plane RSSI (dBm) | Control loss | Ground RSSI (dBm) | Telemetry loss | LOST s |
 |---|---|---|---|---|---|---|
@@ -78,7 +87,7 @@ test 1), how much it matters for flying, what we do about it.
 1. **Human body** (test 3): …
 2. **Ground proximity** (test 2): …
 3. **Antenna orientation** (test 4): …
-4. **Other Wi-Fi networks** (test 5): …
+4. **Other 2.4 GHz Wi-Fi** (test 5, phone hotspot): …
 
 ## Conclusion
 

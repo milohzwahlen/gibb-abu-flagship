@@ -215,8 +215,8 @@ motor taped to the table. Servo horns on, pushrods not connected.
 
 ## L2 – Range tests on the ground (≥ 5 test runs)
 
-Measures how far the radio link reaches and what disturbs it. This is a measurement,
-not a pass/fail test. Results go into `range-tests.md` (VA measurement protocol).
+Measures how far the radio link reaches and what disturbs it: 5 tests (T1 … T5) at every
+distance. This is a measurement, not a pass/fail test. Results go into `range-tests.md` (VA measurement protocol).
 
 **Prerequisite:** L1 passed. **Both boards on the current stage-2 firmware** (upload both
 again: the packet format changed to v2 on 29 Nov 2026 – a board with the old firmware
@@ -228,11 +228,12 @@ joystick 2). When the link breaks, the flagship goes to failsafe – that is exp
 **Place:** open field with free line of sight for ≥ 200 m (e.g. sports field). Two
 people: Miloh at the laptop, Ben carries the flagship. Phones to talk.
 
-**Distances:** decide beforehand how you measure them (tape measure, field markings,
-or a phone map app with "measure distance"). Suggested steps: 10, 25, 50, 75, 100, 150,
-200 m … until the link is `LOST`.
+**Distances (prepared with Google Earth):** at home, open the field in Google Earth,
+choose the ground station's spot and use the ruler tool to find landmarks (goal post,
+lamp post, tree, field line) at about 10, 25, 50, 75, 100, 150, 200, 250 m. Write the
+list down (landmark + exact distance). These are the **stations**.
 
-**Start logging** (ground station on the laptop):
+**Start logging** (ground station on the laptop, at the chosen spot, ~1 m high):
 ```
 cd firmware
 pio device monitor -f log2file
@@ -240,21 +241,29 @@ pio device monitor -f log2file
 Everything the monitor shows is also written to a file
 `platformio-device-monitor-<date>-<time>.log` in the `firmware` folder.
 
-**Procedure per test run** (5 runs, see `range-tests.md` for what changes per run):
-1. Ben stands at the first distance with the flagship, holds still and says "ready".
-2. Miloh types a mark in the monitor and presses Enter, e.g. `T1 10m`. The monitor does
-   not show the typed letters, but after Enter a line `# mark,<time>,T1 10m` appears.
-3. Wait **20 seconds** (20 CSV lines). Then Ben walks to the next distance → step 1.
-4. When the line shows `LOST`: Ben walks back slowly until it is `OK` again, Miloh
-   marks e.g. `T1 back 180m`. Then end the run.
+**At every station all 5 tests, one after the other** (20 s each):
 
-| Run | What changes (interference source) |
+| Test | What Ben does with the flagship (interference source) |
 |---|---|
-| T1 | Reference: line of sight, flagship at ~1 m, board facing the ground station |
-| T2 | Flagship lying **on the ground** |
-| T3 | Ben turns his **back** to the ground station (body between the boards) |
-| T4 | Flagship board **turned 90°** (standing on its edge) |
-| T5 | Ground station next to a **building with Wi-Fi** (or many phones/hotspots nearby) |
+| T1 | Reference: stands facing the ground station, flagship at chest height (~1 m), board flat |
+| T2 | Puts the flagship **on the ground** |
+| T3 | Picks it up again, turns his **back** to the ground station (body between the boards) |
+| T4 | Faces the ground station again, holds the board **turned 90°** (standing on its edge) |
+| T5 | Like T1, but Miloh puts a phone with a **2.4 GHz hotspot** right next to the ground station and streams a video over it |
+
+For T5: the phone hotspot must use 2.4 GHz (iPhone: "Maximise compatibility" on;
+Android: hotspot band 2.4 GHz). Switch the hotspot off again after T5.
+
+Per test:
+1. Ben is in position, holds still and says "ready".
+2. Miloh types the mark **`<distance>m T<test>`** and presses Enter, e.g. `50m T3`. The
+   typed letters are not shown, but after Enter a line `# mark,<time>,50m T3` appears.
+   Use exactly this form – the summary script sorts the tables by it.
+3. Wait **20 seconds** (20 CSV lines), then the next test. After T5 Ben walks to the
+   next station.
+
+If a station is already `LOST` in T1: Ben walks back slowly until it is `OK` again,
+measure that spot in Google Earth later and mark it as e.g. `limit 230m`. Then stop.
 
 **Afterwards:**
 1. Stop the monitor (Ctrl+C). Move the log file to `data/range-tests/` and give it a
@@ -263,8 +272,8 @@ Everything the monitor shows is also written to a file
    ```
    python3 tools/range_summary.py data/range-tests/2026-11-30-sportplatz.log
    ```
-   It prints one Markdown row per mark (the first 3 s after each mark are skipped,
-   while Ben is still settling). Paste them into `range-tests.md`.
+   It prints one table per test (T1 … T5), sorted by distance (the first 3 s after each
+   mark are skipped, while Ben is still settling). Paste them into `range-tests.md`.
 3. Give Claude Code the log file → evaluation of the interference sources together.
 
 **Expected:** at 10 m RSSI about −40 … −55 dBm and ~0 % loss. Loss rises clearly below

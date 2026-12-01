@@ -66,6 +66,7 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | **F2** servos on BEC power, Nano stable at 5 V VIN | real hardware, Miloh, 28 Nov 2026 | **passed** – with USB and 2 min battery only, brownouts 0 |
 | **F3** ESC arming + throttle, propeller off | real hardware, Miloh, 28 Nov 2026 | **passed** – motor reversed (2 wires swapped), now CCW seen from front |
 | **L1** radio link, arm/kill, failsafe | real hardware, Miloh, 29 Nov 2026 | **passed** – RSSI −25 … −51 dBm at 1 m, loss 0–1/s, failsafe and interlock work |
+| Surface directions, manual + stabilised (built in) | real hardware, Miloh, 1 Dec 2026 | **passed** – both servos reversed in software, all 8 checks from behind correct |
 | **S2** stabilisation directions (servos not linked) | real hardware, Miloh, 29 Nov 2026 | **passed** – stick, IMU and PID signs agree on both axes, failsafe beats stabilisation |
 | **S1** sensors (steps 1–3, 5, 6) | real hardware indoors, Miloh, 29 Nov 2026 | **passed** – pitch/roll signs correct, `kImuAxes` default kept, no drift in 5 min, baro reacts to 20 cm |
 | **L2** range test v1 (5 tests × 6 stations) | field, Miloh + Ben, 29 Nov 2026 | done – control < 10 % loss up to 75 m (T1), telemetry lost from ~100 m; `range-tests.md` |
@@ -78,7 +79,8 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
    interference source texts and the conclusion in the students' own words.
 2. S2 passed (29 Nov) with both sticks inverted on the ground station. Build-in check
    (1 Dec): both surfaces moved the wrong way → `kReverseElevator` and `kReverseRudder`
-   set to `true` (**untested**): upload the flagship and re-check from behind.
+   set to `true`, re-checked from behind: **all 8 directions correct** (Miloh).
+   Before the first flight: weigh, centre of gravity, trim with the fuselage level, P1.
    Analysis note: `lat`/`lon` are only valid with `gps_fix` 1.
 3. Re-check the trim once the housing sits in the fuselage (S1 step 1).
 4. Flight day (planned 1 Dec, after the rain): **P1** checklist and flight programme

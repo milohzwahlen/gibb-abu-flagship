@@ -68,7 +68,10 @@ constexpr uint32_t kSerialBaud = 115200;
 
 // Servo directions. A servo can be mounted either way round; if a control surface moves
 // the wrong way, set its value to true (checked when the servos are built into the plane).
-constexpr bool kReverseElevator = false;
-constexpr bool kReverseRudder = false;
+// Both true since the build-in check (1 Dec 2026, seen from the front): stick towards
+// the pilot moved the elevator trailing edge DOWN, stick right moved the rudder trailing
+// edge to the plane's LEFT. Reversing here flips manual and stabilised control together.
+constexpr bool kReverseElevator = true;
+constexpr bool kReverseRudder = true;
 
 }  // namespace flagship::flight

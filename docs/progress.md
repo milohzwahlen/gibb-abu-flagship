@@ -76,10 +76,9 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
    in every situation, limit 119 m. **No further range tests, no long-range mode**
    (ADR-013): flights stay within 50 m. Still to write in `range-tests.md`: the
    interference source texts and the conclusion in the students' own words.
-2. S2 passed (29 Nov) with both sticks inverted on the ground station: all command and
-   stabilisation signs verified. Positive command = servo horn turns left (from above,
-   cable from below). Open: when the servos are built in, check the surface directions
-   (elevator trailing edge up / rudder right for a positive command, else `kReverse*`).
+2. S2 passed (29 Nov) with both sticks inverted on the ground station. Build-in check
+   (1 Dec): both surfaces moved the wrong way → `kReverseElevator` and `kReverseRudder`
+   set to `true` (**untested**): upload the flagship and re-check from behind.
    Analysis note: `lat`/`lon` are only valid with `gps_fix` 1.
 3. Re-check the trim once the housing sits in the fuselage (S1 step 1).
 4. Flight day (planned 1 Dec, after the rain): **P1** checklist and flight programme

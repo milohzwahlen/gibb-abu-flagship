@@ -135,7 +135,7 @@ class FlightAnalysisTest(unittest.TestCase):
         with open(os.path.join(out, "report.md"), encoding="utf-8") as f:
             report = f.read()
         self.assertIn("flight 1 stab off", report)
-        self.assertIn("stabilisation ON – sticks centred", report)
+        self.assertIn("Stabilisierung EIN – Knüppel in der Mitte", report)
 
     def test_ground_station_restart_starts_new_session(self):
         text = build_log()

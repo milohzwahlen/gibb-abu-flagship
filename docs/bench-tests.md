@@ -407,11 +407,14 @@ flagship `stab ON`). Sticks released:
 
 ## P1 – Preflight checklist and flight programme (flight day)
 
+German step-by-step version for the field: `flugtag-anleitung.md`.
+
 **At home, the day before:**
 - [ ] S2 passed with the firmware that will fly (write down the commit: `git log -1`).
 - [ ] Flight battery and ground station battery / laptop charged (LiPo only in the bag).
-- [ ] **Weigh the complete plane with battery.** Above 250 g a liability insurance is
-      required (CLAUDE.md constraint 7) – do not fly until that is clarified.
+- [ ] **Weigh the complete plane with battery** and write the weight down (final
+      take-off weight for the documentation). Insurance and SMV code of good practice
+      are done (ADR-017): take the insurance confirmation along.
 - [ ] Centre of gravity: plane balanced on two fingers at about 1/4 to 1/3 of the
       chord from the leading edge (4–5 cm on the 15 cm chord). Nose heavy is safer
       than tail heavy.

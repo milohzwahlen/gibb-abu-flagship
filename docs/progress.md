@@ -121,13 +121,10 @@ in this repository yet.
   artefact of his VM setup, ignore. Watch it if a sensor ever misbehaves.
 - 3D-printed part: the **housing** for all electronics, motor mounted at its front;
   the Nano sits directly in the housing (range test v1 was done like that).
-- **Weight:** housing with electronics **and battery** = **221.90 g** (Miloh, 29 Nov).
-  That leaves **28 g** for wing, tail and fuselage – very tight (a 70 × 15 cm wing from
-  1.5 mm balsa alone is roughly 20–25 g). The 250 g limit is not about flying (hand
-  launch is fine) but legal: above 250 g a liability insurance is required (CLAUDE.md
-  constraint 7). To clarify **before the first flight**: weigh the finished plane; if
-  > 250 g, check whether the (family's) private liability insurance covers model
-  aircraft > 250 g.
+- **Weight (resolved, ADR-017):** housing with electronics and battery 221.90 g
+  (29 Nov), complete plane **261 g** during the build (not final). Above 250 g →
+  Miloh took out the required **liability insurance** and signed the **SMV code of
+  good practice**. Final take-off weight: weigh on the flight day (P1).
 
 ## Firmware stages (overview)
 
@@ -158,4 +155,5 @@ in this repository yet.
 | 29 Nov 2026 | Claude Code + Miloh | S1 yaw passed, S2 passed; rudder and elevator sticks inverted on the ground station; ADR-016 (no flash backup log) |
 | 1 Dec 2026 | Claude Code + Miloh | Plane built; surface directions wrong → both servos reversed in the flight firmware, re-check from behind passed |
 | 3 Dec 2026 | Claude Code | Documentation consistency pass (status, dates, test results) |
+| 3 Dec 2026 | Claude Code + Miloh | Weight 261 g, insurance + SMV code of good practice (ADR-017); analysis output in German; German flight-day guide `docs/flugtag-anleitung.md` |
 | 3 Dec 2026 | Claude Code | New schedule (flights 5 Dec, print 6 Dec, submission 10 Dec); stage 5 flight analysis tool with tests; P1 extended (laptop sleep, roles, hands-off phases, analysis) |

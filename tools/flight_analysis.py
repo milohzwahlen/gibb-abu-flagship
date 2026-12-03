@@ -37,6 +37,8 @@ Usage:
     python3 tools/flight_analysis.py <log> [<log> ...] --out <folder>
 
 Only the Python standard library is used (no installation needed).
+The code is English like the rest of the repository; the generated report and graphs
+are German because they go into the German VA documentation.
 """
 
 import argparse
@@ -173,7 +175,7 @@ def find_flights(samples, seconds, marks):
                 if previous_end < t <= armed_start + 10:
                     label = text  # the last fitting mark wins
             number = len(flights) + 1
-            flight = Flight(number, label or f"flight {number}", session,
+            flight = Flight(number, label or f"Flug {number}", session,
                             armed_start, armed_end)
             flight.seconds = [v for v in secs if armed_start <= v["time_s"] < armed_end]
             armed_samples = [smp for smp in session_samples
@@ -331,7 +333,7 @@ def esc(text):
     return html.escape(str(text))
 
 
-def line_chart(path, title, series, y_label, shade=None, x_label="time since launch (s)"):
+def line_chart(path, title, series, y_label, shade=None, x_label="Zeit seit dem Start (s)"):
     """series: list of (name, [(x, y), ...]). Gaps > 0.5 s in x break the line.
     shade: list of (x_from, x_to) drawn as a light background (stabilisation active)."""
     points = [p for _, pts in series for p in pts if p[1] is not None]
@@ -394,7 +396,7 @@ def line_chart(path, title, series, y_label, shade=None, x_label="time since lau
         legend_x -= 7 * len(name) + 18
     if shade:
         out.append(f'<text x="{ML}" y="{H - MB + 30}" fill="#2ca02c">'
-                   f'green background = stabilisation active</text>')
+                   f'grüner Hintergrund = Stabilisierung aktiv</text>')
     out.append("</svg>")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out))
@@ -437,12 +439,12 @@ def track_chart(path, title, flight):
     out.append(f'<polyline fill="none" stroke="{COLOURS[0]}" stroke-width="1.5" points="'
                + " ".join(f"{sx(x):.1f},{sy(y):.1f}" for x, y in pts) + '"/>')
     out.append(f'<circle cx="{sx(0):.1f}" cy="{sy(0):.1f}" r="4" fill="black"/>')
-    out.append(f'<text x="{size - MR}" y="{MT + 14}" text-anchor="end">black dot = start, '
-               f'red circle = 50 m</text>')
+    out.append(f'<text x="{size - MR}" y="{MT + 14}" text-anchor="end">schwarzer Punkt = Start, '
+               f'roter Kreis = 50 m</text>')
     out.append(f'<text x="{(ML + size - MR) / 2}" y="{size - 6}" text-anchor="middle">'
-               f'east (m)</text>')
+               f'Osten (m)</text>')
     out.append(f'<text x="14" y="{size / 2}" text-anchor="middle" '
-               f'transform="rotate(-90 14 {size / 2})">north (m)</text>')
+               f'transform="rotate(-90 14 {size / 2})">Norden (m)</text>')
     out.append("</svg>")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out))
@@ -456,7 +458,7 @@ def bar_chart(path, title, groups, labels, y_label):
         return False
     ticks = nice_ticks(0, max(values))
     top = ticks[-1]
-    width = 600
+    width = 720
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{H}" '
            f'viewBox="0 0 {width} {H}" font-family="sans-serif" font-size="12">',
            f'<rect width="{width}" height="{H}" fill="white"/>',
@@ -513,7 +515,7 @@ def flight_graphs(flight, out_dir):
     n = flight.number
     rel = [(s.t - flight.launch, s) for s in flight.samples]
     shade = stab_regions(flight)
-    name = f"Flight {n} ({flight.label})"
+    name = f"Flug {n} ({flight.label})"
     files = []
 
     def series(col, label=None):
@@ -523,35 +525,35 @@ def flight_graphs(flight, out_dir):
         return (label, [(x, s.v[col] if s.v["gps_fix"] == 1 else None) for x, s in rel])
 
     charts = [
-        (f"flight-{n}-attitude.svg", f"{name}: attitude",
-         [series("roll_deg", "roll (deg)"), series("pitch_deg", "pitch (deg)")], "degrees"),
-        (f"flight-{n}-rates.svg", f"{name}: rotation rates",
-         [series("p_dps", "p roll rate"), series("q_dps", "q pitch rate"),
-          series("r_dps", "r yaw rate")], "deg/s"),
-        (f"flight-{n}-elevator.svg", f"{name}: elevator stick vs. servo",
-         [series("cmd_elev", "stick (cmd)"), series("out_elev", "servo (out)")],
-         "command (-1000..1000)"),
-        (f"flight-{n}-rudder.svg", f"{name}: rudder stick vs. servo",
-         [series("cmd_rud", "stick (cmd)"), series("out_rud", "servo (out)")],
-         "command (-1000..1000)"),
-        (f"flight-{n}-altitude.svg", f"{name}: altitude above take-off (barometer)",
-         [series("alt_m", "altitude (m)")], "m"),
-        (f"flight-{n}-speed.svg", f"{name}: ground speed (GPS)",
-         [gps_series("speed_ms", "ground speed (m/s)")], "m/s"),
-        (f"flight-{n}-distance.svg", f"{name}: distance from the take-off point (GPS)",
-         [gps_series("home_m", "distance from home (m)")], "m"),
-        (f"flight-{n}-rssi.svg", f"{name}: signal strength at the plane",
+        (f"flight-{n}-attitude.svg", f"{name}: Fluglage",
+         [series("roll_deg", "Rollwinkel (°)"), series("pitch_deg", "Nickwinkel (°)")], "Grad"),
+        (f"flight-{n}-rates.svg", f"{name}: Drehraten",
+         [series("p_dps", "p Rollrate"), series("q_dps", "q Nickrate"),
+          series("r_dps", "r Gierrate")], "°/s"),
+        (f"flight-{n}-elevator.svg", f"{name}: Höhenruder – Knüppel und Servo",
+         [series("cmd_elev", "Knüppel (cmd)"), series("out_elev", "Servo (out)")],
+         "Befehl (-1000..1000)"),
+        (f"flight-{n}-rudder.svg", f"{name}: Seitenruder – Knüppel und Servo",
+         [series("cmd_rud", "Knüppel (cmd)"), series("out_rud", "Servo (out)")],
+         "Befehl (-1000..1000)"),
+        (f"flight-{n}-altitude.svg", f"{name}: Höhe über dem Startpunkt (Barometer)",
+         [series("alt_m", "Höhe (m)")], "m"),
+        (f"flight-{n}-speed.svg", f"{name}: Geschwindigkeit über Grund (GPS)",
+         [gps_series("speed_ms", "Geschwindigkeit (m/s)")], "m/s"),
+        (f"flight-{n}-distance.svg", f"{name}: Distanz zum Startpunkt (GPS)",
+         [gps_series("home_m", "Distanz (m)")], "m"),
+        (f"flight-{n}-rssi.svg", f"{name}: Signalstärke beim Flugzeug",
          [series("rssi_dbm", "RSSI (dBm)")], "dBm"),
-        (f"flight-{n}-packet-loss.svg", f"{name}: control packets lost per second",
-         [series("ctrl_lost", "lost of 50 per second")], "packets"),
-        (f"flight-{n}-throttle.svg", f"{name}: throttle",
-         [series("cmd_thr", "throttle (0..1000)")], "command"),
+        (f"flight-{n}-packet-loss.svg", f"{name}: verlorene Steuerpakete pro Sekunde",
+         [series("ctrl_lost", "verloren von 50 pro Sekunde")], "Pakete"),
+        (f"flight-{n}-throttle.svg", f"{name}: Gas",
+         [series("cmd_thr", "Gas (0..1000)")], "Befehl"),
     ]
     for filename, title, ser, ylab in charts:
         if line_chart(os.path.join(out_dir, filename), title, ser, ylab, shade):
             files.append(filename)
     track = f"flight-{n}-track.svg"
-    if track_chart(os.path.join(out_dir, track), f"{name}: GPS track", flight):
+    if track_chart(os.path.join(out_dir, track), f"{name}: GPS-Flugspur", flight):
         files.append(track)
     return files
 
@@ -598,25 +600,27 @@ def markdown_table(rows, columns):
     return "\n".join(lines)
 
 
+# Table titles in German: the analysis goes into the German VA documentation.
 SUMMARY_COLUMNS = [
-    ("flight", "#"), ("label", "Flight"), ("flight_time_s", "Time (s)"),
-    ("alt_max_m", "Max alt (m)"), ("speed_max_ms", "Max speed (m/s)"),
-    ("home_max_m", "Max dist (m)"), ("gps_path_m", "GPS path (m)"),
-    ("gps_fix_pct", "GPS fix %"), ("stab_active_pct", "Stab %"),
+    ("flight", "#"), ("label", "Flug"), ("flight_time_s", "Flugzeit (s)"),
+    ("alt_max_m", "Max. Höhe (m)"), ("speed_max_ms", "Max. Geschw. (m/s)"),
+    ("home_max_m", "Max. Distanz (m)"), ("gps_path_m", "GPS-Strecke (m)"),
+    ("gps_fix_pct", "GPS-Fix %"), ("stab_active_pct", "Stabilisierung %"),
 ]
 RADIO_COLUMNS = [
-    ("flight", "#"), ("label", "Flight"), ("tlm_loss_pct", "Telemetry loss %"),
-    ("longest_gap_s", "Longest gap (s)"), ("ctrl_loss_pct", "Control loss %"),
-    ("rssi_min_dbm", "RSSI min (dBm)"), ("rssi_mean_dbm", "RSSI mean (dBm)"),
+    ("flight", "#"), ("label", "Flug"), ("tlm_loss_pct", "Telemetrie-Verlust %"),
+    ("longest_gap_s", "Längste Lücke (s)"), ("ctrl_loss_pct", "Steuerpaket-Verlust %"),
+    ("rssi_min_dbm", "RSSI min. (dBm)"), ("rssi_mean_dbm", "RSSI Mittel (dBm)"),
 ]
 
 
 def comparison(flights):
     """Rows for the with / without stabilisation table (all flights pooled)."""
     rows = []
-    for key, name in [("off", "stabilisation OFF – all"), ("on", "stabilisation ON – all"),
-                      ("hands_off_off", "stabilisation OFF – sticks centred"),
-                      ("hands_off_on", "stabilisation ON – sticks centred")]:
+    for key, name in [("off", "Stabilisierung AUS – alle"),
+                      ("on", "Stabilisierung EIN – alle"),
+                      ("hands_off_off", "Stabilisierung AUS – Knüppel in der Mitte"),
+                      ("hands_off_on", "Stabilisierung EIN – Knüppel in der Mitte")]:
         s = pooled(flights, key)
         rows.append({"group": name, "seconds": fmt(s["n"] / TELEMETRY_RATE_HZ, 0),
                      "roll_std": fmt(s["roll_std"]), "pitch_std": fmt(s["pitch_std"]),
@@ -626,9 +630,9 @@ def comparison(flights):
 
 
 COMPARISON_COLUMNS = [
-    ("group", "Data"), ("seconds", "Seconds"), ("roll_std", "Roll std (deg)"),
-    ("pitch_std", "Pitch std (deg)"), ("p_rms", "Roll rate RMS (deg/s)"),
-    ("q_rms", "Pitch rate RMS (deg/s)"),
+    ("group", "Daten"), ("seconds", "Sekunden"), ("roll_std", "Rollwinkel Std.-Abw. (°)"),
+    ("pitch_std", "Nickwinkel Std.-Abw. (°)"), ("p_rms", "Rollrate RMS (°/s)"),
+    ("q_rms", "Nickrate RMS (°/s)"),
 ]
 
 
@@ -653,43 +657,45 @@ def write_outputs(flights, sources, out_dir):
     graphs = {fl.number: flight_graphs(fl, out_dir) for fl in flights}
     bar_files = []
     if bar_chart(os.path.join(out_dir, "stability-comparison.svg"),
-                 "Attitude stability with sticks centred (lower = calmer)",
-                 [("roll std (deg)", [comp[2]["_raw"]["roll_std"], comp[3]["_raw"]["roll_std"]]),
-                  ("pitch std (deg)", [comp[2]["_raw"]["pitch_std"],
+                 "Ruhe der Fluglage mit Knüppeln in der Mitte (tiefer = ruhiger)",
+                 [("Roll Std.-Abw. (°)", [comp[2]["_raw"]["roll_std"], comp[3]["_raw"]["roll_std"]]),
+                  ("Nick Std.-Abw. (°)", [comp[2]["_raw"]["pitch_std"],
                                        comp[3]["_raw"]["pitch_std"]]),
-                  ("roll rate RMS (deg/s)", [comp[2]["_raw"]["p_rms"], comp[3]["_raw"]["p_rms"]]),
-                  ("pitch rate RMS (deg/s)", [comp[2]["_raw"]["q_rms"],
+                  ("Rollrate RMS (°/s)", [comp[2]["_raw"]["p_rms"], comp[3]["_raw"]["p_rms"]]),
+                  ("Nickrate RMS (°/s)", [comp[2]["_raw"]["q_rms"],
                                               comp[3]["_raw"]["q_rms"]])],
-                 ["stabilisation OFF", "stabilisation ON"], "deg  |  deg/s"):
+                 ["Stabilisierung AUS", "Stabilisierung EIN"], "°  |  °/s"):
         bar_files.append("stability-comparison.svg")
 
-    md = [f"# Flight analysis", "",
-          "Source: " + ", ".join(f"`{os.path.basename(p)}`" for p in sources), "",
-          "Generated by `tools/flight_analysis.py`. Flight = armed period of at least "
-          f"{MIN_ARMED_S} s; values from the launch (throttle > 0 for {LAUNCH_HOLD_S:g} s) "
-          "to the disarm.", ""]
+    # The report text is German: it goes into the German VA documentation.
+    md = ["# Flugauswertung", "",
+          "Quelle: " + ", ".join(f"`{os.path.basename(p)}`" for p in sources), "",
+          "Erstellt mit `tools/flight_analysis.py`. Flug = scharfgeschaltete Phase von "
+          f"mindestens {MIN_ARMED_S} s; Werte vom Start (Gas während {LAUNCH_HOLD_S:g} s "
+          "über 0) bis zum Entschärfen.", ""]
     if not flights:
-        md.append("**No flights found** (no armed period of at least "
-                  f"{MIN_ARMED_S} s in the log).")
+        md.append("**Keine Flüge gefunden** (keine scharfgeschaltete Phase von mindestens "
+                  f"{MIN_ARMED_S} s im Log).")
     else:
-        md += ["## Flights", "", markdown_table(rows, SUMMARY_COLUMNS), "",
-               "## Radio in flight", "", markdown_table(rows, RADIO_COLUMNS), "",
-               "## Stability with vs. without stabilisation (all flights)", "",
+        md += ["## Flüge", "", markdown_table(rows, SUMMARY_COLUMNS), "",
+               "## Funk im Flug", "", markdown_table(rows, RADIO_COLUMNS), "",
+               "## Stabilität mit und ohne Stabilisierung (alle Flüge)", "",
                markdown_table(comp, COMPARISON_COLUMNS), "",
-               "std = standard deviation: how much the angle varies around its mean. "
-               "RMS = typical size of the rotation rate. Lower = calmer flight. "
-               "\"Sticks centred\" only uses moments without pilot input "
-               f"(|stick| < {STICK_CENTRED} of 1000) – the fair comparison.", ""]
+               "Std.-Abw. = Standardabweichung: wie stark der Winkel um seinen Mittelwert "
+               "schwankt. RMS = typische Grösse der Drehrate. Tiefer = ruhigerer Flug. "
+               "«Knüppel in der Mitte» verwendet nur Momente ohne Steuereingabe des "
+               f"Piloten (|Knüppel| < {STICK_CENTRED} von 1000) – das ist der faire "
+               "Vergleich.", ""]
         md += [f"![]({b})" for b in bar_files] + [""]
-        notes = [f"- Flight {f.number}: no launch found (throttle never > 0 for "
-                 f"{LAUNCH_HOLD_S:g} s) – the whole armed period is used."
+        notes = [f"- Flug {f.number}: kein Start erkannt (Gas nie während "
+                 f"{LAUNCH_HOLD_S:g} s über 0) – die ganze scharfgeschaltete Phase zählt."
                  for f in flights if not f.launch_found]
-        notes += [f"- Flight {f.number}: {f.stats['failsafe_samples']} samples in FAILSAFE."
+        notes += [f"- Flug {f.number}: {f.stats['failsafe_samples']} Messpunkte im FAILSAFE."
                   for f in flights if f.stats.get("failsafe_samples")]
         if notes:
-            md += ["## Notes", ""] + notes + [""]
+            md += ["## Hinweise", ""] + notes + [""]
         for fl in flights:
-            md += [f"## Flight {fl.number}: {fl.label}", ""]
+            md += [f"## Flug {fl.number}: {fl.label}", ""]
             md += [f"![]({g})" for g in graphs[fl.number]] + [""]
     with open(os.path.join(out_dir, "report.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(md))
@@ -722,7 +728,8 @@ def write_outputs(flights, sources, out_dir):
     if in_table:
         page.append("</table>")
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
-        f.write("<!doctype html><meta charset='utf-8'><title>Flight analysis</title>"
+        f.write("<!doctype html><html lang='de'><meta charset='utf-8'>"
+                "<title>Flugauswertung</title>"
                 "<style>body{font-family:sans-serif;max-width:960px;margin:2em auto;"
                 "padding:0 1em;background:#fff;color:#111}table{border-collapse:collapse}td{border:1px solid #ccc;"
                 "padding:3px 8px}tr:first-child td{font-weight:bold;background:#f4f4f4}"
@@ -743,12 +750,13 @@ def main(argv=None):
     flights = find_flights(samples, seconds, marks)
     rows, comp = write_outputs(flights, args.logs, out_dir)
 
-    print(f"{len(samples)} telemetry lines, {len(marks)} marks, {len(flights)} flight(s)")
+    print(f"{len(samples)} Telemetrie-Zeilen, {len(marks)} Markierungen, "
+          f"{len(flights)} Flug/Flüge")
     if rows:
         print(markdown_table(rows, SUMMARY_COLUMNS))
         print()
         print(markdown_table(comp, COMPARISON_COLUMNS))
-    print(f"\nReport: {os.path.join(out_dir, 'index.html')}")
+    print(f"\nBericht: {os.path.join(out_dir, 'index.html')}")
     return 0 if flights else 1
 
 

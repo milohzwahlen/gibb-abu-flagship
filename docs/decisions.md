@@ -205,7 +205,7 @@ behind them in the fuselage). The team tries to reach the VA goal *"Modellieren 
   iteration. The team documents this outside the firmware (no software requirements).
 - Range test v1 was done with the board behind the printed parts (realistic
   installation, `range-tests.md`).
-- Open: which parts are printed, their mass (weight budget < 250 g), and whether a part
+- Open: which parts are printed, their mass (weight budget < 250 g – later exceeded, see ADR-017), and whether a part
   near the board shields the antenna (see range test observation 4: board orientation).
 
 ## ADR-013 – No long-range mode, flight radius limited to 50 m
@@ -328,4 +328,34 @@ ADR-014). There is no second log in the flagship's flash memory.
 **Consequences:** If telemetry breaks off in flight, those seconds are missing in the
 data. Gaps are visible in the log (`seq` jumps, `LOST` lines) and are mentioned in the
 analysis instead of being filled.
+
+## ADR-017 – Take-off weight above 250 g: liability insurance and SMV code of good practice
+
+*3 Dec 2026*
+
+**Context:** The weight budget aimed at < 250 g (CLAUDE.md constraint 7). Housing with
+electronics and battery alone weighed 221.90 g (29 Nov); the plane weighed **261 g**
+during the build (not yet the final weight).
+
+**Decision:** Fly above 250 g. Before the test flights Miloh took out the **liability
+insurance** required for model aircraft above 250 g and signed the **SMV code of good
+practice** (SMV = Swiss model aircraft association). The plane is still kept as light
+as possible.
+
+**Why:**
+- Getting below 250 g would need a lighter battery, motor or housing – a redesign that
+  is not possible before the flights on 5 Dec.
+- Above 250 g is not a flight problem (hand launch, wing loading ≈ 25 g/dm²), it is a
+  legal and safety question. The insurance covers damage to third parties; the code
+  of good practice sets the rules for safe flying (place, distance to people, line of
+  sight).
+
+**Consequences:**
+- Constraint 7 in CLAUDE.md is updated: the 250 g limit is replaced by "insured and
+  code of good practice signed".
+- The flight rules of ADR-013 (50 m radius, line of sight, nobody in the flight area)
+  stay and fit the code of good practice.
+- For the documentation: the weight development (target ≈ 210–230 g → 221.90 g
+  housing with electronics → 261 g) and this decision are a finding of goal 6
+  (mass / aerodynamics) and of the project management.
 

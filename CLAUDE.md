@@ -33,6 +33,9 @@ students must be able to **explain every part** of it in an oral exam.
   the first time it comes up.
 - Communicate with Miloh in **German (Swiss style, "ss" instead of "ß")**.
 - **Everything in the repository is English**: code, comments, docs, commit messages.
+  Exceptions (Miloh's decision, 3 Dec 2026): the field guide `docs/flugtag-anleitung.md`
+  and the generated flight analysis (report, graph labels) are German, because they are
+  used on the field and in the German VA documentation.
 - Claude acts as **tech lead** (architecture, decisions, code, docs, tests).
 
 ## 3. Hard constraints
@@ -49,8 +52,10 @@ students must be able to **explain every part** of it in an oral exam.
    `kLinkTimeoutMs` → throttle off, surfaces neutral (or stabilised glide).
 6. **Safety:** motor/propeller tests only with the propeller removed. The ESC arms only
    with throttle at zero. LiPos are charged only in the LiPo bag.
-7. **Weight:** take-off weight must stay **below 250 g** (Swiss rules: above 250 g a
-   liability insurance is required). Electronics + drive ≈ 122 g.
+7. **Weight:** the original target was **below 250 g** (Swiss rules: above 250 g a
+   liability insurance is required). The flagship weighed **261 g** during the build,
+   so the team took out the **required liability insurance** and signed the **SMV
+   code of good practice** (ADR-017). Keep the plane as light as possible anyway.
 8. **Deadlines:** test flights of the flagship on **5 Dec 2026** (postponed from
    29 Nov because of rain), print order for the documentation **6 Dec 2026** (printed
    7 Dec), submission incl. video **10 Dec 2026, 10:30**. Status in

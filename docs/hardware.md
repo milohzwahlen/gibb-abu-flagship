@@ -54,9 +54,15 @@ is plugged together.
 | Electronics + drive + battery (parts list) | ≈ 122 g |
 | **Measured 29 Nov 2026:** 3D-printed housing with all electronics (**battery included**, Miloh 29 Nov) | **221.90 g** |
 | Airframe (balsa, 3D prints, pushrods, glue) target | 90–110 g |
-| **Take-off weight target** | **≈ 210–230 g (< 250 g)** |
+| Take-off weight target (original) | ≈ 210–230 g (< 250 g) |
+| **Measured during the build (Dec 2026):** complete plane, not yet final | **261 g** |
 
-Wing 70 × 15 cm = 10.5 dm² → wing loading ≈ 21 g/dm² (good for a slow, forgiving trainer).
+The 250 g limit could not be kept: the team took out the required liability insurance
+and signed the SMV code of good practice (ADR-017). Final take-off weight: weigh before
+the flights (P1) and note it here.
+
+Wing 70 × 15 cm = 10.5 dm² → wing loading at 261 g ≈ 25 g/dm² (planned ≈ 21 g/dm²;
+still fine for a hand-launched trainer, it flies a little faster).
 
 ## Known risks to verify on the bench
 

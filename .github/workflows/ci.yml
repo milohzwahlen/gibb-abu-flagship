@@ -39,3 +39,14 @@ jobs:
 
       - name: Build ground station firmware
         run: pio run -e ground
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests of the PC tools (flight analysis)
+        run: python -m unittest discover -s tools/tests -v

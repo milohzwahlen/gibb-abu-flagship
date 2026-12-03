@@ -94,8 +94,12 @@ in this repository yet.
 4. Flight day (planned 1 Dec, after the rain): **P1** checklist and flight programme
    (flights 1–2 stab off, 3 switch-on at height, 4–5 stab on). GPS fix and S1 steps
    7–9 get checked there.
-5. Stage 5: plots for the VA from the `T,` CSV (with vs. without stabilisation). No
-   backup log in the flagship's flash (ADR-016).
+5. Stage 5 (3 Dec): `tools/flight_analysis.py` written and tested with a synthetic log
+   (**not yet with a real flight log**). After the flights: run it on the day's log,
+   use `report.md` and the SVG graphs in the documentation. No backup log in the
+   flagship's flash (ADR-016).
+6. Schedule: test flights **5 Dec**, print order **6 Dec**, submission incl. video
+   **10 Dec, 10:30**.
 
 ### Open questions / risks
 
@@ -134,7 +138,7 @@ in this repository yet.
 | 2 | Radio link ground → flagship, failsafe, link statistics | L1 passed, range test v1 done (~75 m reliable) |
 | 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | S1 passed indoors (attitude, yaw, trim, baro, GPS sends); GPS fix outdoors open |
 | 4 | Stabilisation (PID), on/off from the ground | S2 passed on the bench; gains untested in flight |
-| 5 | Telemetry logging to CSV on the laptop, plots | logging done (`T,` lines + `grep`); plots planned after the flights; no flash backup log (ADR-016) |
+| 5 | Telemetry logging to CSV on the laptop, plots | logging done; analysis tool with graphs done (tested with synthetic data only); no flash backup log (ADR-016) |
 
 ## Session log
 
@@ -154,3 +158,4 @@ in this repository yet.
 | 29 Nov 2026 | Claude Code + Miloh | S1 yaw passed, S2 passed; rudder and elevator sticks inverted on the ground station; ADR-016 (no flash backup log) |
 | 1 Dec 2026 | Claude Code + Miloh | Plane built; surface directions wrong → both servos reversed in the flight firmware, re-check from behind passed |
 | 3 Dec 2026 | Claude Code | Documentation consistency pass (status, dates, test results) |
+| 3 Dec 2026 | Claude Code | New schedule (flights 5 Dec, print 6 Dec, submission 10 Dec); stage 5 flight analysis tool with tests; P1 extended (laptop sleep, roles, hands-off phases, analysis) |

@@ -51,9 +51,10 @@ students must be able to **explain every part** of it in an oral exam.
    with throttle at zero. LiPos are charged only in the LiPo bag.
 7. **Weight:** take-off weight must stay **below 250 g** (Swiss rules: above 250 g a
    liability insurance is required). Electronics + drive ≈ 122 g.
-8. **Deadline:** documentation is printed on **3 Dec 2026**. First flight of the
-   flagship was planned for 29 Nov 2026, postponed (rain; status in
-   `docs/progress.md`). Prefer simple and working over clever.
+8. **Deadlines:** test flights of the flagship on **5 Dec 2026** (postponed from
+   29 Nov because of rain), print order for the documentation **6 Dec 2026** (printed
+   7 Dec), submission incl. video **10 Dec 2026, 10:30**. Status in
+   `docs/progress.md`. Prefer simple and working over clever.
 
 ## 4. System overview
 
@@ -86,7 +87,7 @@ students must be able to **explain every part** of it in an oral exam.
 | `firmware/lib/control/` | Pure logic: stick mapping, PID, link watchdog (pure C++, unit tested) |
 | `firmware/test/` | Unity unit tests, run on the PC with `pio test -e native` |
 | `docs/` | All documentation (start with `docs/README.md`) |
-| `tools/` | PC-side tools (telemetry logger, plots) – planned |
+| `tools/` | PC-side tools: range test summary, flight analysis with graphs (Python, standard library) |
 
 ## 6. How to work in this repo (mandatory)
 

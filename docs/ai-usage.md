@@ -21,3 +21,4 @@ session (date, what, who checked it).
 | 1 Dec 2026 | Claude Code | Evaluated surface directions after the build-in, reversed elevator and rudder | Miloh (tested, re-check pending) |
 | 1 Dec 2026 | Claude Code | Documented the passed surface-direction re-check | Miloh (tested) |
 | 3 Dec 2026 | Claude Code | Documentation consistency pass: status, dates, test results, session log | Miloh (review) |
+| 3 Dec 2026 | Claude Code | Flight analysis tool `tools/flight_analysis.py` (tables + SVG graphs) with tests, P1 flight guide extended, schedule updated | Miloh (pending: real flight log) |

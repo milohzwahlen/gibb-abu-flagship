@@ -4,8 +4,9 @@ The VA (Vertiefungsarbeit) has seven agreed goals (signed 22 Oct 2026). Every go
 ends in a measurable result that goes into the written documentation and the video.
 This file maps each goal to concrete requirements for this repository.
 
-Deadlines: first flight of the flagship planned 29 Nov 2026 (postponed because of rain), documentation ready for
-printing **3 Dec 2026**, submission 10 Dec 2026.
+Deadlines: test flights of the flagship **5 Dec 2026** (postponed from 29 Nov because of
+rain), print order **6 Dec 2026** (printed 7 Dec), submission incl. video
+**10 Dec 2026, 10:30**.
 
 ## 1. Remote control and radio (Fernsteuerung und Funk)
 
@@ -68,7 +69,7 @@ Software requirements:
 - Flagship telemetry provides flight time, distance (GPS), altitude (barometer),
   speed (GPS) and stability (attitude variance) – same measures as for the other
   variants where possible.
-- PC tool to turn the CSV logs into plots (`tools/`, planned).
+- PC tool to turn the logs into tables and plots: `tools/flight_analysis.py`.
 
 ## 7. Modelling and 3D printing
 

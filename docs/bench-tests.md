@@ -417,12 +417,18 @@ flagship `stab ON`). Sticks released:
       than tail heavy.
 - [ ] Laptop: `cd firmware`, both environments build, USB cable for the flagship
       packed (for re-trimming or gain changes in the field).
+- [ ] Laptop: **sleep / suspend and screen lock off**, battery full. The ground station
+      gets its power from the laptop's USB – laptop asleep = no control = failsafe.
+- [ ] Roles: **pilot** (sticks, eyes on the plane) and **co-pilot** at the laptop
+      (types the marks, watches the `T,` lines, films or organises the video).
 
 **At the field, before every flight:**
 1. Wind light (leaves barely move). Nobody within the 50 m flight area (ADR-013).
 2. Ground station on the laptop: `pio device monitor -f log2file` – **started before**
    the flagship is switched on, and left running for the whole day.
-3. Type a mark so the flight can be found later, e.g. `flight 1 stab off` + Enter.
+3. Co-pilot types a mark so the flight can be found later, e.g. `flight 1 stab off`
+   + Enter (into the running monitor, max. 31 characters, no commas). The analysis tool
+   names the flight after the last mark before arming.
 4. Propeller on. Flagship battery in, plane **still for 2 s** (gyro calibration).
 5. Ground log `T,` lines: `imu_ok 1`, `baro_ok 1`, `failsafe 0`. `gps_fix` 1 if
    possible (give it a few minutes outside; without fix the flight still works, only
@@ -432,7 +438,12 @@ flagship `stab ON`). Sticks released:
    set stab as planned for this flight.
 8. Arm (joystick 2), throttle up briefly, throttle back to 0. Hand-launch into the wind
    with moderate throttle, wings level.
-9. Fly about 2 minutes within 50 m. Land, **disarm**, battery out.
+9. Fly about 2 minutes within 50 m. Include **hands-off phases**: at safe height, in
+   straight flight, release both sticks (elevator / rudder) for about 5–10 s – also
+   with stabilisation OFF (shorter there, ready to take over). These phases are the
+   fair comparison with vs. without stabilisation in the analysis.
+10. Land, **disarm right after landing** (the analysis counts until the disarm),
+    battery out.
 
 **Flight programme** (VA needs data with and without stabilisation):
 
@@ -443,6 +454,10 @@ flagship `stab ON`). Sticks released:
 | 3 | OFF at launch, **ON at safe height** (> 15 m) | First test of the PID. Plane wobbles, turns away or dives → **press joystick 1 immediately** (stab off) and fly manually. |
 | 4 | ON | Data with stabilisation (same manoeuvres as flight 2). |
 | 5 | ON (or OFF if 3/4 went badly) | Repeat for a second data set. |
+
+**After the flights:** Ctrl+C in the monitor, then the analysis (see "Recording
+flights" below). Check the summary table on the field if there is time: a flight with
+0 % GPS fix or a lot of telemetry loss can still be repeated.
 
 **Between flights:** if the stabilisation wobbles, lower `kp` in `src/flight/config.h`
 by about 30 %; if it is too lazy, raise it by 30 %. Upload (battery first, then USB),
@@ -459,10 +474,20 @@ Everything is collected automatically by the ground station. For every flight da
    **before** the flagship is switched on.
 2. Fly. Do not close the monitor between the flights; arming / disarming is in the log.
 3. Afterwards Ctrl+C, copy `firmware/logs/device-monitor-*.log` to `data/flights/`
-   with a clear name (e.g. `2026-12-01-flights.log`).
-4. Only the flight data as a CSV file (opens in any spreadsheet):
+   with a clear name (e.g. `2026-12-05-flights.log`). If the monitor was restarted
+   during the day there are several files – pass all of them in time order.
+4. Analysis with graphs (from the repository root):
    ```
-   grep '^T,' data/flights/2026-12-01-flights.log > data/flights/2026-12-01-flights.csv
+   python3 tools/flight_analysis.py data/flights/2026-12-05-flights.log
+   ```
+   Result in `data/flights/2026-12-05-flights/`: open `index.html` in the browser.
+   `report.md` has the tables for the documentation, the `*.svg` graphs can be
+   inserted into Word / LibreOffice, `flight-<n>.csv` holds the data of each flight.
+   How flights are found and what each number means: comment at the top of
+   `tools/flight_analysis.py`.
+5. Only the raw flight data as one CSV file (opens in any spreadsheet):
+   ```
+   grep '^T,' data/flights/2026-12-05-flights.log > data/flights/2026-12-05-flights.csv
    ```
    Columns: see the `T,` header. `stab` = pilot switched stabilisation on,
    `stab_active` = it was really running (stage 4); with `stab_active 1` the `out_*`

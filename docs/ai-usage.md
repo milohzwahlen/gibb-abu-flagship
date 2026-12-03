@@ -20,3 +20,4 @@ session (date, what, who checked it).
 | 29 Nov 2026 | Claude Code | ADR-016 (no flash backup log), list of files for the documentation chat | Miloh (decision) |
 | 1 Dec 2026 | Claude Code | Evaluated surface directions after the build-in, reversed elevator and rudder | Miloh (tested, re-check pending) |
 | 1 Dec 2026 | Claude Code | Documented the passed surface-direction re-check | Miloh (tested) |
+| 3 Dec 2026 | Claude Code | Documentation consistency pass: status, dates, test results, session log | Miloh (review) |

@@ -52,7 +52,8 @@ students must be able to **explain every part** of it in an oral exam.
 7. **Weight:** take-off weight must stay **below 250 g** (Swiss rules: above 250 g a
    liability insurance is required). Electronics + drive ≈ 122 g.
 8. **Deadline:** documentation is printed on **3 Dec 2026**. First flight of the
-   flagship is planned for **29 Nov 2026**. Prefer simple and working over clever.
+   flagship was planned for 29 Nov 2026, postponed (rain; status in
+   `docs/progress.md`). Prefer simple and working over clever.
 
 ## 4. System overview
 

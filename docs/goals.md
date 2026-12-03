@@ -4,7 +4,7 @@ The VA (Vertiefungsarbeit) has seven agreed goals (signed 22 Oct 2026). Every go
 ends in a measurable result that goes into the written documentation and the video.
 This file maps each goal to concrete requirements for this repository.
 
-Deadlines: first flight of the flagship **29 Nov 2026**, documentation ready for
+Deadlines: first flight of the flagship planned 29 Nov 2026 (postponed because of rain), documentation ready for
 printing **3 Dec 2026**, submission 10 Dec 2026.
 
 ## 1. Remote control and radio (Fernsteuerung und Funk)

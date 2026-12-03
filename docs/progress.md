@@ -3,15 +3,19 @@
 Living status of the project. **Update at the end of every work session.** The next
 session (human or Claude) starts by reading this file.
 
-## Status – 29 Nov 2026
+## Status – 3 Dec 2026
 
-Stages 0 and 1 work on real hardware (G1, F1, F2, F3 passed). Stage 2 (radio link,
-failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
+Firmware complete for the flight day (stages 0–4). On real hardware: G1, F1, F2, F3,
+L1, range test v1 (L2), S1 (except GPS fix outside, arming reset, ground flight log)
+and S2 passed; the plane is built and all control surface directions (manual and
+stabilised) are correct (1 Dec). **Not yet verified:** first flight, GPS fix outdoors,
+stabilisation gains in flight, final take-off weight. No flight results are recorded
+in this repository yet.
 
 ### Done
 
 - Hardware complete (see `hardware.md`).
-- Architecture decided (`decisions.md` ADR-001 … ADR-014).
+- Architecture decided (`decisions.md` ADR-001 … ADR-016).
 - Repository scaffold: `CLAUDE.md`, documentation, PlatformIO project with environments
   `flight`, `ground`, `native`. Pushed to GitHub (`milohzwahlen/gibb-abu-flagship`).
 - CLion + PlatformIO + Claude Code set up on Miloh's Linux machine.
@@ -37,14 +41,15 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 - Range-test support (29 Nov): telemetry v2 with `controlPacketsReceived`, RSSI reported
   as 0 when older than 1 s, `# mark` lines typed in the ground monitor,
   `tools/range_summary.py`, protocol template `range-tests.md`, bench test L2.
-  **Untested on hardware.**
+  Used in range test v1 (29 Nov) – works.
 - Stage-3 firmware (ADR-014): IMU / barometer / GPS drivers (`src/flight/sensors.*`),
   complementary filter + gyro bias (`lib/control/attitude.*`), barometric altitude,
   GPS distance and home (`lib/control/navigation.*`), telemetry v3, 10 Hz `T,` flight
   log lines on the ground station, no serial wait at boot (faster restart). Bench test
   S1 written. **S1 partly passed (29 Nov, indoors):** attitude signs, trim, drift,
-  barometer work on hardware. GPS fix, yaw sign, arming reset and ground flight log
-  still untested.
+  barometer work on hardware; yaw sign passed after the stage-4 upload. GPS fix
+  outdoors, arming reset of alt/home still untested. Ground `T,` flight log lines work
+  (seen in S2).
 - After S1 (29 Nov): trim roll 0.9° / pitch 0.6° set (housing on desk, re-check in the
   fuselage), GPS message counter `msg` in the status line. `msg` verified on hardware
   (~5.6 messages/s indoors → GPS sends). Second S1 attempt: `imu MISSING` after the
@@ -53,7 +58,10 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
   (`lib/control/stabiliser.*`, `Pid::updateWithRate`), active only with IMU ok and no
   failsafe, status `stab ON/off/NO IMU`, telemetry bit `stab_active` + ground log
   column. Sensor init with I2C bus clear and 3 attempts. Bench tests S2 and P1
-  (preflight + flight programme) written. **Untested on hardware.**
+  (preflight + flight programme) written. S2 passed on the bench (29 Nov, after
+  inverting both sticks on the ground station); IMU init fine since (start #25).
+  Both servos reversed after the build-in (1 Dec), directions verified. Gains
+  **untested in flight**.
 
 ### Verified
 
@@ -68,7 +76,7 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | **L1** radio link, arm/kill, failsafe | real hardware, Miloh, 29 Nov 2026 | **passed** – RSSI −25 … −51 dBm at 1 m, loss 0–1/s, failsafe and interlock work |
 | Surface directions, manual + stabilised (built in) | real hardware, Miloh, 1 Dec 2026 | **passed** – both servos reversed in software, all 8 checks from behind correct |
 | **S2** stabilisation directions (servos not linked) | real hardware, Miloh, 29 Nov 2026 | **passed** – stick, IMU and PID signs agree on both axes, failsafe beats stabilisation |
-| **S1** sensors (steps 1–3, 5, 6) | real hardware indoors, Miloh, 29 Nov 2026 | **passed** – pitch/roll signs correct, `kImuAxes` default kept, no drift in 5 min, baro reacts to 20 cm |
+| **S1** sensors (steps 1–6) | real hardware indoors, Miloh, 29 Nov 2026 | **passed** – pitch/roll signs correct, `kImuAxes` default kept, no drift in 5 min, baro reacts to 20 cm |
 | **L2** range test v1 (5 tests × 6 stations) | field, Miloh + Ben, 29 Nov 2026 | done – control < 10 % loss up to 75 m (T1), telemetry lost from ~100 m; `range-tests.md` |
 
 ### Next steps
@@ -124,9 +132,9 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | 0 | Bring-up: banner, LED, I2C scan, joystick readout | **done** – G1, F1 passed on hardware |
 | 1 | Servo + ESC outputs on the flagship (local test pattern) | **done** – F2, F3 passed on hardware |
 | 2 | Radio link ground → flagship, failsafe, link statistics | L1 passed, range test v1 done (~75 m reliable) |
-| 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | S1 partly passed (attitude, trim, baro); GPS fix open |
+| 3 | Sensors: attitude, altitude, GPS; telemetry to the ground | S1 passed indoors (attitude, yaw, trim, baro, GPS sends); GPS fix outdoors open |
 | 4 | Stabilisation (PID), on/off from the ground | S2 passed on the bench; gains untested in flight |
-| 5 | Telemetry logging to CSV on the laptop, plots | planned |
+| 5 | Telemetry logging to CSV on the laptop, plots | logging done (`T,` lines + `grep`); plots planned after the flights; no flash backup log (ADR-016) |
 
 ## Session log
 
@@ -143,3 +151,6 @@ failsafe, link statistics) passed bench test L1 on 29 Nov 2026.
 | 29 Nov 2026 | Claude Code | Stage 3 written: sensors, attitude filter, altitude, GPS, telemetry v3, flight log (untested on hardware) |
 | 29 Nov 2026 | Claude Code + Miloh | S1 partly passed (attitude signs, trim, drift, baro); trim set, GPS `msg` counter; IMU MISSING after upload |
 | 29 Nov 2026 | Claude Code | Stage 4 written: angle-mode stabilisation (PID), robust sensor init, S2 + P1, ADR-015 (untested on hardware) |
+| 29 Nov 2026 | Claude Code + Miloh | S1 yaw passed, S2 passed; rudder and elevator sticks inverted on the ground station; ADR-016 (no flash backup log) |
+| 1 Dec 2026 | Claude Code + Miloh | Plane built; surface directions wrong → both servos reversed in the flight firmware, re-check from behind passed |
+| 3 Dec 2026 | Claude Code | Documentation consistency pass (status, dates, test results) |

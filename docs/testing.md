@@ -8,7 +8,7 @@ passed every level that applies to it.
 | 1. Unit tests | Pure logic in `firmware/lib/` (protocol, stick mapping, PID, watchdog, …) | PC: `pio test -e native`, and GitHub Actions | every change in `lib/` |
 | 2. Build | Both firmwares compile without errors | PC + GitHub Actions | every commit |
 | 3. Bench tests | Hardware on the table, propeller off | `docs/bench-tests.md` | every hardware feature |
-| 4. Flight tests | Real flights with a protocol | test flight protocol (planned) | after all bench tests passed |
+| 4. Flight tests | Real flights with a protocol | `bench-tests.md` P1 (preflight checklist + flight programme) | after all bench tests passed |
 
 ## Rules
 

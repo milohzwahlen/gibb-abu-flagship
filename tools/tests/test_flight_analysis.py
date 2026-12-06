@@ -86,8 +86,7 @@ class FlightAnalysisTest(unittest.TestCase):
         cls.log = os.path.join(cls.tmp.name, "2026-12-05-flights.log")
         with open(cls.log, "w", encoding="utf-8") as f:
             f.write(build_log())
-        samples, seconds, marks = fa.parse_logs([cls.log])
-        cls.flights = fa.find_flights(samples, seconds, marks)
+        cls.flights = fa.find_flights(*fa.parse_logs([cls.log]))
 
     @classmethod
     def tearDownClass(cls):
@@ -145,6 +144,58 @@ class FlightAnalysisTest(unittest.TestCase):
         flights = fa.find_flights(*fa.parse_logs([log]))
         self.assertEqual(4, len(flights))
         self.assertEqual([0, 0, 1, 1], [f.session for f in flights])
+        self.assertEqual({"restart"}, {f.source for f in flights})
+
+    def test_several_files_are_analysed_together(self):
+        day2 = os.path.join(self.tmp.name, "2026-12-06-flights.log")
+        with open(day2, "w", encoding="utf-8") as f:
+            f.write(build_log())
+        flights = fa.find_flights(*fa.parse_logs([self.log, day2]))
+        self.assertEqual(4, len(flights))
+        self.assertEqual([1, 2, 3, 4], [f.number for f in flights])
+        self.assertEqual(["2026-12-05-flights"] * 2 + ["2026-12-06-flights"] * 2,
+                         [f.source for f in flights])
+        self.assertEqual(2, len({f.session for f in flights}))  # one session per file
+
+    def test_mark_before_a_short_arming_still_names_the_flight(self):
+        # Mark, short arming on the ground (skipped), then the real flight.
+        text = build_log().replace("# mark,8,table test\n", "")
+        log = os.path.join(self.tmp.name, "short.log")
+        with open(log, "w", encoding="utf-8") as f:
+            f.write(text.replace("# mark,28,flight 1 stab off\n", "")
+                    .replace(SECOND_HEADER + "\n", SECOND_HEADER + "\n# mark,1,flight 1 stab off\n", 1))
+        flights = fa.find_flights(*fa.parse_logs([log]))
+        self.assertEqual("flight 1 stab off", flights[0].label)
+
+    def test_all_script_finds_logs_in_date_order(self):
+        import flight_analysis_all as fa_all
+        folder = os.path.join(self.tmp.name, "flights")
+        os.makedirs(folder)
+        for name in ["2026-12-06-flights.log", "2026-12-05-flights.log"]:
+            with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+                f.write(build_log())
+        self.assertEqual(0, fa_all.main(["--dir", folder]))
+        with open(os.path.join(folder, "gesamtauswertung", "summary.csv"),
+                  encoding="utf-8") as f:
+            rows = f.read().splitlines()
+        self.assertEqual(5, len(rows))  # header + 4 flights
+        self.assertIn("2026-12-05-flights", rows[1])
+        self.assertIn("2026-12-06-flights", rows[4])
+
+    def test_airborne_time_from_throw_to_rest(self):
+        def smp(t, q):
+            return fa.Sample(t, {"p_dps": 0.0, "q_dps": q, "r_dps": 0.0})
+        # held in the hand (small rates), throw at 3.0 s, crash, lies still from 5.0 s
+        samples = ([smp(i / 10, 5.0) for i in range(0, 30)]
+                   + [smp(i / 10, 150.0) for i in range(30, 50)]
+                   + [smp(i / 10, 1.0) for i in range(50, 120)])
+        start, end, found = fa.find_airborne(samples, 0.0, 12.0)
+        self.assertTrue(found)
+        self.assertAlmostEqual(3.0, start)
+        self.assertAlmostEqual(5.0, end)
+        # no throw at all (e.g. only taxiing): launch to disarm
+        calm = [smp(i / 10, 2.0) for i in range(0, 50)]
+        self.assertEqual((0.0, 12.0, False), fa.find_airborne(calm, 0.0, 12.0))
 
     def test_empty_log_gives_no_flights(self):
         log = os.path.join(self.tmp.name, "empty.log")

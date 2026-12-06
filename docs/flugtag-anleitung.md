@@ -111,7 +111,15 @@ Markierung tippen.
    ```
    python3 tools/flight_analysis.py data/flights/2026-12-05-flights.log
    ```
+   Alle Flugtage zusammen (alle `data/flights/*.log`, Reihenfolge nach Datum im
+   Dateinamen):
+   ```
+   python3 tools/flight_analysis_all.py
+   ```
+   Ergebnis: `data/flights/gesamtauswertung/index.html`.
 4. Im Browser öffnen: `data/flights/2026-12-05-flights/index.html`.
+   Flugzeit und Tabellen zählen nur die Zeit in der Luft (Wurf bis das Flugzeug ruhig
+   liegt); die Grafiken zeigen Wurf und Landung / Aufprall als gestrichelte Linien.
    - `report.md`: Tabellen für die Doku (deutsch)
    - `*.svg`: Grafiken, direkt in Word / LibreOffice einfügen
    - `flight-<n>.csv`: Daten pro Flug, `summary.csv`: Übersicht für Excel

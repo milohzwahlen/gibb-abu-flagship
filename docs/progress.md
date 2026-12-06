@@ -3,14 +3,15 @@
 Living status of the project. **Update at the end of every work session.** The next
 session (human or Claude) starts by reading this file.
 
-## Status – 3 Dec 2026
+## Status – 6 Dec 2026
 
-Firmware complete for the flight day (stages 0–4). On real hardware: G1, F1, F2, F3,
-L1, range test v1 (L2), S1 (except GPS fix outside, arming reset, ground flight log)
-and S2 passed; the plane is built and all control surface directions (manual and
-stabilised) are correct (1 Dec). **Not yet verified:** first flight, GPS fix outdoors,
-stabilisation gains in flight, final take-off weight. No flight results are recorded
-in this repository yet.
+Firmware complete (stages 0–4). On real hardware: G1, F1, F2, F3, L1, range test v1
+(L2), S1 and S2 passed; the plane is built and all control surface directions are
+correct (1 Dec). **Flights 1–3 flown** (5 and 6 Dec, all with stabilisation OFF):
+every flight crashed after 2–3 s in the air (flight 1 nose dive, flights 2 and 3 a
+loop), see "Flight results". Radio link, telemetry and GPS fix (100 %) worked in all
+flights, no failsafe. **Not yet verified:** stabilisation in flight, a controlled
+flight, the cause of the pitch-up (hypotheses only).
 
 ### Done
 
@@ -91,17 +92,44 @@ in this repository yet.
    Before the first flight: weigh, centre of gravity, trim with the fuselage level, P1.
    Analysis note: `lat`/`lon` are only valid with `gps_fix` 1.
 3. Re-check the trim once the housing sits in the fuselage (S1 step 1).
-4. Flight day (planned 1 Dec, after the rain): **P1** checklist and flight programme
-   (flights 1–2 stab off, 3 switch-on at height, 4–5 stab on). GPS fix and S1 steps
-   7–9 get checked there.
-5. Stage 5 (3 Dec): `tools/flight_analysis.py` written and tested with a synthetic log
-   (**not yet with a real flight log**). After the flights: run it on the day's log,
+4. Flight days 5 and 6 Dec: flights 1–3 flown with stab off, all crashed (see
+   "Flight results"); GPS fix outdoors confirmed (100 % in every flight). Still open
+   from the P1 programme: a controlled flight, stab switch-on at height, flights with
+   stab ON.
+5. Stage 5 (3 Dec): `tools/flight_analysis.py` written and tested with a synthetic log;
+   used on the real logs of 5 and 6 Dec (6 Dec: several logs together,
+   `flight_analysis_all.py`). After the flights: run it on the day's log,
    use `report.md` and the SVG graphs in the documentation. No backup log in the
    flagship's flash (ADR-016).
 6. Schedule: test flights **5 Dec**, print order **6 Dec**, submission incl. video
    **10 Dec, 10:30**.
 
+### Flight results (5 and 6 Dec 2026)
+
+Combined analysis: `python3 tools/flight_analysis_all.py` →
+`data/flights/gesamtauswertung/` (logs `data/flights/2026-12-05-flights.log`,
+`2026-12-06-flights.log`). Times count only the time in the air.
+
+| # | Date | Air time | Max. alt. | Max. speed | What happened |
+|---|---|---|---|---|---|
+| 1 | 5 Dec | 1.8 s | 0.4 m | 8.3 m/s | Thrown with the nose ~12° down, no elevator input; nose dropped to −63°, roll flipped, crash. Repairs needed. |
+| 2 | 6 Dec | 3.3 s | 2.3 m | 6.9 m/s | Headwind. Up-elevator (~+330) held at full throttle → pitch rate ~276 °/s → loop, crash. |
+| 3 | 6 Dec | 2.4 s | 4.0 m | 5.8 m/s | Headwind. **No** elevator input at full throttle, still pitched up (~254 °/s) → loop, crashed inverted. Motor ran ~12 s after the impact until disarm. |
+
+Interpretation (hypotheses, to be checked by the team): the plane has a strong
+pitch-up tendency at full throttle (flight 3 without input) – possible causes are the
+centre of gravity too far back, too much thrust / motor up-thrust, or elevator trim.
+Flight 1 was most likely a launch with the nose down. The attitude shown right after a
+crash is not reliable (the filter needs ~2 s to settle after violent motion).
+
 ### Open questions / risks
+
+- **Flights crash after 2–3 s** (see above). Before the next flight: check the centre
+  of gravity (rather nose-heavy), throw level with 50–70 % throttle instead of full,
+  small elevator inputs; consider stab ON (angle mode limits pitch to ±20°) once the
+  plane flies straight for a few seconds.
+- **Safety:** after a crash disarm **immediately** – in flight 3 the motor kept running
+  for ~12 s on the ground.
 
 - Unknown whether the Nano's USB 5 V reaches the VIN pin (and with it the servos) when
   only USB is plugged in. Until clarified: with part C wired, always battery first, then
@@ -157,3 +185,4 @@ in this repository yet.
 | 3 Dec 2026 | Claude Code | Documentation consistency pass (status, dates, test results) |
 | 3 Dec 2026 | Claude Code + Miloh | Weight 261 g, insurance + SMV code of good practice (ADR-017); analysis output in German; German flight-day guide `docs/flugtag-anleitung.md` |
 | 3 Dec 2026 | Claude Code | New schedule (flights 5 Dec, print 6 Dec, submission 10 Dec); stage 5 flight analysis tool with tests; P1 extended (laptop sleep, roles, hands-off phases, analysis) |
+| 5–6 Dec 2026 | Miloh + Ben, Claude Code | Flights 1–3 flown (all crashed); analysis of several logs together (`flight_analysis_all.py`), air time from throw to rest, results documented |

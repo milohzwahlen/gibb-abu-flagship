@@ -12,9 +12,13 @@ How the flights are found:
     - A flight is one period in which the ground station was ARMED (per-second lines).
       Periods shorter than MIN_ARMED_S (e.g. a short arming on the table) are skipped.
     - Its name is the last mark typed before (or up to 10 s after) arming.
-    - "Airborne" starts at the launch: the first moment the throttle stays above 0 for
-      at least LAUNCH_HOLD_S (so a short motor check on the ground does not count).
-      It ends with the disarm - so disarm right after landing.
+    - The graphs start at the launch: the first moment the throttle stays above 0 for
+      at least LAUNCH_HOLD_S (so a short motor check on the ground does not count),
+      and end with the disarm.
+    - The numbers only use the time IN THE AIR: from the throw (first rotation faster
+      than THROW_RATE_DPS) until the plane lies still (all rotations below
+      REST_RATE_DPS for REST_HOLD_S) - so the time on the ground after a landing or a
+      crash does not count. Without a clear throw, launch to disarm is used.
 
 What is computed per flight (airborne part):
     flight time, max altitude, max speed, max distance from home, GPS path length,
@@ -35,6 +39,10 @@ Output (in data/flights/<log name>/ by default):
 Usage:
     python3 tools/flight_analysis.py data/flights/2026-12-05-flights.log
     python3 tools/flight_analysis.py <log> [<log> ...] --out <folder>
+    python3 tools/flight_analysis_all.py      (all logs in data/flights/ together)
+
+Several logs (e.g. one per flight day) are analysed together: flights are numbered
+through all files in the given order, the column "Log" says which file a flight is in.
 
 Only the Python standard library is used (no installation needed).
 The code is English like the rest of the repository; the generated report and graphs
@@ -64,6 +72,9 @@ LAUNCH_HOLD_S = 5.0       # throttle above 0 for this long = launch
 STICK_CENTRED = 50        # |command| below this = stick released (of 1000)
 TELEMETRY_RATE_HZ = 10    # T lines per second when nothing is lost
 SESSION_JUMP_S = 5        # ground clock going back by more = ground station restarted
+THROW_RATE_DPS = 45.0     # a rotation faster than this after the launch = the throw
+REST_RATE_DPS = 8.0       # all rotations slower than this ...
+REST_HOLD_S = 1.5         # ... for this long = the plane lies still (landed / crashed)
 
 
 @dataclass
@@ -85,6 +96,11 @@ class Flight:
     launch: float = 0.0
     launch_found: bool = True
     stats: dict = field(default_factory=dict)
+    air_start: float = 0.0                        # throw
+    air_end: float = 0.0                          # landing / crash (plane lies still)
+    air_found: bool = True
+    air: list = field(default_factory=list)       # samples between throw and landing
+    source: str = ""                              # log file name (flight day)
 
 
 # --------------------------------------------------------------------------- parsing
@@ -97,21 +113,26 @@ def to_number(text):
 
 
 def parse_logs(paths):
-    """Read all files in order. Returns (samples, seconds, marks); every entry carries a
-    session number that goes up whenever the ground station was restarted (its clock
-    starts again at 0)."""
-    samples, seconds, marks = [], [], []
+    """Read all files in the given order (e.g. one per flight day). Returns
+    (samples, seconds, marks, session_files). Every entry carries a session number. A
+    new session starts with every file and whenever the ground station was restarted
+    within a file (its clock starts again at 0). session_files[n] = file of session n."""
+    samples, seconds, marks, session_files = [], [], [], []
     t_header, s_header = T_HEADER, SECOND_HEADER
-    session, last_t = 0, None
+    session, last_t = -1, None
 
     def clock(t):
         nonlocal session, last_t
         if last_t is not None and t < last_t - SESSION_JUMP_S:
             session += 1
+            session_files.append(session_files[-1])
         last_t = t
         return session
 
     for path in paths:
+        session += 1  # every file is a new session: its clock has nothing to do
+        last_t = None  # with the one of the file before
+        session_files.append(os.path.splitext(os.path.basename(path))[0])
         with open(path, encoding="utf-8", errors="replace") as f:
             for raw in f:
                 line = raw.strip()
@@ -143,10 +164,10 @@ def parse_logs(paths):
                         continue
                     seconds.append((clock(v["time_s"]), v))
                 # everything else (banner, "> ARMED", status text) is ignored
-    return samples, seconds, marks
+    return samples, seconds, marks, session_files
 
 
-def find_flights(samples, seconds, marks):
+def find_flights(samples, seconds, marks, session_files=None):
     """Split the log into flights (armed periods) and cut out the airborne part."""
     flights = []
     sessions = sorted({s for s, _ in seconds} | {s for s, _ in samples})
@@ -168,8 +189,7 @@ def find_flights(samples, seconds, marks):
         previous_end = -1.0
         for armed_start, armed_end in periods:
             if armed_end - armed_start < MIN_ARMED_S:
-                previous_end = armed_end
-                continue
+                continue  # e.g. armed and disarmed again on the ground: keep the mark
             label = None
             for t, text in session_marks:
                 if previous_end < t <= armed_start + 10:
@@ -177,11 +197,17 @@ def find_flights(samples, seconds, marks):
             number = len(flights) + 1
             flight = Flight(number, label or f"Flug {number}", session,
                             armed_start, armed_end)
+            if session_files and session < len(session_files):
+                flight.source = session_files[session]
             flight.seconds = [v for v in secs if armed_start <= v["time_s"] < armed_end]
             armed_samples = [smp for smp in session_samples
                              if armed_start <= smp.t < armed_end + 1]
             flight.launch, flight.launch_found = find_launch(armed_samples, armed_start)
             flight.samples = [smp for smp in armed_samples if smp.t >= flight.launch]
+            flight.air_start, flight.air_end, flight.air_found = find_airborne(
+                flight.samples, flight.launch, armed_end)
+            flight.air = [smp for smp in flight.samples
+                          if flight.air_start <= smp.t <= flight.air_end]
             flight.stats = compute_stats(flight)
             flights.append(flight)
             previous_end = armed_end
@@ -200,6 +226,31 @@ def find_launch(samples, fallback):
         else:
             run_start = None
     return fallback, False
+
+
+def find_airborne(samples, launch, disarm):
+    """Time in the air: from the throw (first rotation faster than THROW_RATE_DPS)
+    until the plane lies still (all rotations below REST_RATE_DPS for REST_HOLD_S).
+    The ground time after a landing or crash (until the disarm) is not counted.
+    Returns (start, end, found); without a clear throw: (launch, disarm, False)."""
+    def fastest(smp):
+        return max(abs(smp.v["p_dps"]), abs(smp.v["q_dps"]), abs(smp.v["r_dps"]))
+
+    start = next((smp.t for smp in samples if fastest(smp) > THROW_RATE_DPS), None)
+    if start is None:
+        return launch, disarm, False
+    rest_since = None
+    for smp in samples:
+        if smp.t <= start:
+            continue
+        if fastest(smp) < REST_RATE_DPS:
+            if rest_since is None:
+                rest_since = smp.t
+            if smp.t - rest_since >= REST_HOLD_S:
+                return start, rest_since, True
+        else:
+            rest_since = None
+    return start, disarm, True
 
 
 # --------------------------------------------------------------------------- statistics
@@ -244,9 +295,9 @@ def hands_off(samples):
 
 
 def compute_stats(flight):
-    smp = flight.samples
+    smp = flight.air  # only the time in the air
     st = {}
-    duration = (flight.armed_end - flight.launch) if smp else 0.0
+    duration = (flight.air_end - flight.air_start) if smp else 0.0
     st["flight_time_s"] = duration
     st["armed_time_s"] = flight.armed_end - flight.armed_start
     if not smp:
@@ -270,12 +321,13 @@ def compute_stats(flight):
     st["tlm_received"] = len(smp)
     st["tlm_expected"] = expected
     st["tlm_loss_pct"] = max(0.0, 100.0 * (1 - len(smp) / expected))
-    times = [flight.launch] + [s.t for s in smp] + [flight.armed_end]
+    times = [flight.air_start] + [s.t for s in smp] + [flight.air_end]
     st["longest_gap_s"] = max(b - a for a, b in zip(times, times[1:]))
     rssi = [s.v["rssi_dbm"] for s in smp if s.v["rssi_dbm"] != 0]
     st["rssi_min_dbm"] = min(rssi) if rssi else None
     st["rssi_mean_dbm"] = mean(rssi)
-    secs = [v for v in flight.seconds if v["time_s"] >= flight.launch]
+    secs = [v for v in flight.seconds
+            if v["time_s"] + 1 > flight.air_start and v["time_s"] < flight.air_end]
     rx = sum(v["ctrl_rx"] for v in secs if v["link"] == "OK")
     lost = sum(v["ctrl_lost"] for v in secs if v["link"] == "OK")
     st["ctrl_loss_pct"] = 100.0 * lost / (rx + lost) if rx + lost else None
@@ -298,8 +350,8 @@ def pooled(flights, key):
     """Stability over all samples of all flights for one group (e.g. hands-off, stab on)."""
     selected = []
     for f in flights:
-        on = [s for s in f.samples if s.v["stab_active"] == 1]
-        off = [s for s in f.samples if s.v["stab_active"] != 1]
+        on = [s for s in f.air if s.v["stab_active"] == 1]
+        off = [s for s in f.air if s.v["stab_active"] != 1]
         selected += {"on": on, "off": off,
                      "hands_off_on": hands_off(on), "hands_off_off": hands_off(off)}[key]
     return stability(selected)
@@ -333,9 +385,11 @@ def esc(text):
     return html.escape(str(text))
 
 
-def line_chart(path, title, series, y_label, shade=None, x_label="Zeit seit dem Start (s)"):
+def line_chart(path, title, series, y_label, shade=None, x_label="Zeit seit dem Start (s)",
+               markers=None):
     """series: list of (name, [(x, y), ...]). Gaps > 0.5 s in x break the line.
-    shade: list of (x_from, x_to) drawn as a light background (stabilisation active)."""
+    shade: list of (x_from, x_to) drawn as a light background (stabilisation active).
+    markers: list of (x, text) drawn as dashed vertical lines (throw, landing)."""
     points = [p for _, pts in series for p in pts if p[1] is not None]
     if not points:
         return False
@@ -370,6 +424,12 @@ def line_chart(path, title, series, y_label, shade=None, x_label="Zeit seit dem 
                    f'text-anchor="middle">{t:g}</text>')
     out.append(f'<rect x="{ML}" y="{MT}" width="{W - ML - MR}" height="{H - MT - MB}" '
                f'fill="none" stroke="#888"/>')
+    for x, text in markers or []:
+        if x0 <= x <= x1:
+            out.append(f'<line x1="{sx(x):.1f}" x2="{sx(x):.1f}" y1="{MT}" y2="{H - MB}" '
+                       f'stroke="#555" stroke-dasharray="5 4"/>'
+                       f'<text x="{sx(x) + 4:.1f}" y="{H - MB - 6}" fill="#555">'
+                       f'{esc(text)}</text>')
     out.append(f'<text x="{(ML + W - MR) / 2}" y="{H - 6}" text-anchor="middle">'
                f'{esc(x_label)}</text>')
     out.append(f'<text x="14" y="{(MT + H - MB) / 2}" text-anchor="middle" '
@@ -549,8 +609,13 @@ def flight_graphs(flight, out_dir):
         (f"flight-{n}-throttle.svg", f"{name}: Gas",
          [series("cmd_thr", "Gas (0..1000)")], "Befehl"),
     ]
+    markers = []
+    if flight.air_found:
+        markers = [(flight.air_start - flight.launch, "Wurf"),
+                   (flight.air_end - flight.launch, "Landung / Aufprall")]
     for filename, title, ser, ylab in charts:
-        if line_chart(os.path.join(out_dir, filename), title, ser, ylab, shade):
+        if line_chart(os.path.join(out_dir, filename), title, ser, ylab, shade,
+                      markers=markers):
             files.append(filename)
     track = f"flight-{n}-track.svg"
     if track_chart(os.path.join(out_dir, track), f"{name}: GPS-Flugspur", flight):
@@ -573,8 +638,8 @@ def summary_rows(flights):
     for f in flights:
         st = f.stats
         rows.append({
-            "flight": f.number, "label": f.label,
-            "flight_time_s": fmt(st.get("flight_time_s"), 0),
+            "flight": f.number, "label": f.label, "log": f.source,
+            "flight_time_s": fmt(st.get("flight_time_s"), 1),
             "alt_max_m": fmt(st.get("alt_max_m")),
             "speed_max_ms": fmt(st.get("speed_max_ms")),
             "home_max_m": fmt(st.get("home_max_m")),
@@ -602,7 +667,7 @@ def markdown_table(rows, columns):
 
 # Table titles in German: the analysis goes into the German VA documentation.
 SUMMARY_COLUMNS = [
-    ("flight", "#"), ("label", "Flug"), ("flight_time_s", "Flugzeit (s)"),
+    ("flight", "#"), ("label", "Flug"), ("log", "Log"), ("flight_time_s", "Flugzeit (s)"),
     ("alt_max_m", "Max. Höhe (m)"), ("speed_max_ms", "Max. Geschw. (m/s)"),
     ("home_max_m", "Max. Distanz (m)"), ("gps_path_m", "GPS-Strecke (m)"),
     ("gps_fix_pct", "GPS-Fix %"), ("stab_active_pct", "Stabilisierung %"),
@@ -671,8 +736,12 @@ def write_outputs(flights, sources, out_dir):
     md = ["# Flugauswertung", "",
           "Quelle: " + ", ".join(f"`{os.path.basename(p)}`" for p in sources), "",
           "Erstellt mit `tools/flight_analysis.py`. Flug = scharfgeschaltete Phase von "
-          f"mindestens {MIN_ARMED_S} s; Werte vom Start (Gas während {LAUNCH_HOLD_S:g} s "
-          "über 0) bis zum Entschärfen.", ""]
+          f"mindestens {MIN_ARMED_S} s. Die Zahlen zählen nur die Zeit **in der Luft**: "
+          f"vom Wurf (erste Drehung schneller als {THROW_RATE_DPS:g} °/s) bis das "
+          f"Flugzeug ruhig liegt (alle Drehraten unter {REST_RATE_DPS:g} °/s während "
+          f"{REST_HOLD_S:g} s). Die Grafiken zeigen den ganzen Flug vom Gasgeben "
+          "bis zum Entschärfen, Wurf und Landung / Aufprall sind gestrichelt markiert.",
+          ""]
     if not flights:
         md.append("**Keine Flüge gefunden** (keine scharfgeschaltete Phase von mindestens "
                   f"{MIN_ARMED_S} s im Log).")
@@ -690,6 +759,8 @@ def write_outputs(flights, sources, out_dir):
         notes = [f"- Flug {f.number}: kein Start erkannt (Gas nie während "
                  f"{LAUNCH_HOLD_S:g} s über 0) – die ganze scharfgeschaltete Phase zählt."
                  for f in flights if not f.launch_found]
+        notes += [f"- Flug {f.number}: kein Wurf erkannt – die Zahlen zählen vom Gasgeben "
+                  "bis zum Entschärfen." for f in flights if not f.air_found]
         notes += [f"- Flug {f.number}: {f.stats['failsafe_samples']} Messpunkte im FAILSAFE."
                   for f in flights if f.stats.get("failsafe_samples")]
         if notes:
@@ -739,15 +810,21 @@ def write_outputs(flights, sources, out_dir):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("logs", nargs="+", help="ground station log file(s) of one day")
-    parser.add_argument("--out", help="output folder (default: data/flights/<log name>/)")
+    parser.add_argument("logs", nargs="+",
+                        help="ground station log file(s), in time order (oldest first)")
+    parser.add_argument("--out", help="output folder (default: next to the first log, "
+                        "named like the log; with several logs: 'gesamtauswertung')")
     args = parser.parse_args(argv)
 
-    out_dir = args.out or os.path.join(
-        os.path.dirname(os.path.abspath(args.logs[0])),
-        os.path.splitext(os.path.basename(args.logs[0]))[0])
-    samples, seconds, marks = parse_logs(args.logs)
-    flights = find_flights(samples, seconds, marks)
+    first_dir = os.path.dirname(os.path.abspath(args.logs[0]))
+    if args.out:
+        out_dir = args.out
+    elif len(args.logs) > 1:
+        out_dir = os.path.join(first_dir, "gesamtauswertung")
+    else:
+        out_dir = os.path.join(first_dir, os.path.splitext(os.path.basename(args.logs[0]))[0])
+    samples, seconds, marks, session_files = parse_logs(args.logs)
+    flights = find_flights(samples, seconds, marks, session_files)
     rows, comp = write_outputs(flights, args.logs, out_dir)
 
     print(f"{len(samples)} Telemetrie-Zeilen, {len(marks)} Markierungen, "

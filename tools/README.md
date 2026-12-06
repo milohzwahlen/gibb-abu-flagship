@@ -10,7 +10,8 @@ Flight logs: the ground station prints one `T,` line per telemetry packet (10 Hz
 Extract them as CSV with `grep '^T,' <logfile> > flight.csv` (see `docs/bench-tests.md`,
 "Recording flights").
 
-| `flight_analysis.py` | Finds the flights in a flight-day log of the ground station, computes flight time, altitude, speed, distance, radio quality and stability with vs. without stabilisation, writes tables (`report.md`, `index.html`, `summary.csv`) and SVG graphs – report and graph labels in German (for the VA documentation). Usage: `python3 tools/flight_analysis.py <logfile>`. See `docs/bench-tests.md`, "Recording flights". |
+| `flight_analysis.py` | Finds the flights in a flight-day log of the ground station, computes flight time, altitude, speed, distance, radio quality and stability with vs. without stabilisation, writes tables (`report.md`, `index.html`, `summary.csv`) and SVG graphs – report and graph labels in German (for the VA documentation). Usage: `python3 tools/flight_analysis.py <logfile> [<logfile> …]` (several logs in time order → one combined report in `data/flights/gesamtauswertung/`). Flight time and statistics count only the time in the air (throw until the plane lies still). See `docs/bench-tests.md`, "Recording flights". |
+| `flight_analysis_all.py` | Combined report over **all** flight days: takes every `data/flights/*.log`, sorted by name (= date, `YYYY-MM-DD-…`), and runs `flight_analysis.py` on them together. Usage: `python3 tools/flight_analysis_all.py` (options `--dir`, `--out`). Result: `data/flights/gesamtauswertung/index.html`. |
 
 Tests (synthetic flight log, no hardware): `python3 -m unittest discover -s tools/tests -v`
 

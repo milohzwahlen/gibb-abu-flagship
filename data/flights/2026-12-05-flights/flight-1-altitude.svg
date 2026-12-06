@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" font-family="sans-serif" font-size="12">
+<rect width="900" height="300" fill="white"/>
+<text x="60" y="20" font-size="14" font-weight="bold">Flug 1 (flight 1 stab off): Höhe über dem Startpunkt (Barometer)</text>
+<line x1="60" x2="880" y1="256.0" y2="256.0" stroke="#ddd"/><text x="54" y="260.0" text-anchor="end">-1.5</text>
+<line x1="60" x2="880" y1="203.0" y2="203.0" stroke="#ddd"/><text x="54" y="207.0" text-anchor="end">-1</text>
+<line x1="60" x2="880" y1="150.0" y2="150.0" stroke="#ddd"/><text x="54" y="154.0" text-anchor="end">-0.5</text>
+<line x1="60" x2="880" y1="97.0" y2="97.0" stroke="#ddd"/><text x="54" y="101.0" text-anchor="end">0</text>
+<line x1="60" x2="880" y1="44.0" y2="44.0" stroke="#ddd"/><text x="54" y="48.0" text-anchor="end">0.5</text>
+<line x1="60.0" x2="60.0" y1="44" y2="256" stroke="#eee"/><text x="60.0" y="272" text-anchor="middle">0</text>
+<line x1="196.7" x2="196.7" y1="44" y2="256" stroke="#eee"/><text x="196.7" y="272" text-anchor="middle">2</text>
+<line x1="333.3" x2="333.3" y1="44" y2="256" stroke="#eee"/><text x="333.3" y="272" text-anchor="middle">4</text>
+<line x1="470.0" x2="470.0" y1="44" y2="256" stroke="#eee"/><text x="470.0" y="272" text-anchor="middle">6</text>
+<line x1="606.7" x2="606.7" y1="44" y2="256" stroke="#eee"/><text x="606.7" y="272" text-anchor="middle">8</text>
+<line x1="743.3" x2="743.3" y1="44" y2="256" stroke="#eee"/><text x="743.3" y="272" text-anchor="middle">10</text>
+<line x1="880.0" x2="880.0" y1="44" y2="256" stroke="#eee"/><text x="880.0" y="272" text-anchor="middle">12</text>
+<rect x="60" y="44" width="820" height="212" fill="none" stroke="#888"/>
+<line x1="292.8" x2="292.8" y1="44" y2="256" stroke="#555" stroke-dasharray="5 4"/><text x="296.8" y="250" fill="#555">Wurf</text>
+<line x1="416.0" x2="416.0" y1="44" y2="256" stroke="#555" stroke-dasharray="5 4"/><text x="420.0" y="250" fill="#555">Landung / Aufprall</text>
+<text x="470.0" y="294" text-anchor="middle">Zeit seit dem Start (s)</text>
+<text x="14" y="150.0" text-anchor="middle" transform="rotate(-90 14 150.0)">m</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="1.4" points="60.0,82.2 66.9,82.2 73.7,82.2 80.6,82.2 87.4,82.2 94.3,82.2 101.1,83.2 108.0,85.3 114.8,85.3 121.7,86.4 128.6,89.6 135.4,85.3 142.2,80.0 149.1,71.6 155.9,68.4 162.8,59.9 169.5,54.6 176.4,47.2 183.3,47.2 190.2,47.2 196.9,48.2 203.8,50.4 210.6,54.6 217.6,59.9 224.3,66.3 231.2,71.6 238.0,68.4 244.9,66.3 251.7,62.0 258.6,59.9 265.4,59.9 272.3,55.7 279.1,53.5 286.0,55.7 292.8,56.7 299.7,66.3 306.5,74.7 313.4,95.9 320.2,107.6 327.1,128.8 334.1,140.5 340.8,150.0 347.5,77.9 354.4,118.2 361.3,140.5 368.2,165.9 374.9,182.9 381.8,187.1 388.6,186.0 395.6,208.3 402.3,216.8 409.3,227.4 416.0,232.7 422.9,239.0 429.8,242.2 436.7,245.4 443.4,247.5 450.3,248.6 457.1,249.6 464.1,249.6 470.8,250.7 477.7,250.7 484.5,250.7 491.4,250.7 498.2,250.7 505.1,250.7 511.9,250.7 518.8,250.7 525.6,250.7 532.5,249.6 539.3,249.6 546.2,249.6 553.0,249.6 559.9,250.7 566.6,250.7 573.6,250.7 580.4,250.7 587.3,250.7 594.0,250.7 600.9,250.7 607.8,251.8 614.7,250.7 621.4,250.7 628.3,250.7 635.1,250.7 642.1,249.6 648.8,250.7 655.7,250.7 662.5,250.7 669.4,250.7 676.2,250.7 683.1,250.7 689.9,250.7 696.8,250.7 703.6,250.7 710.5,250.7 717.3,250.7 724.2,250.7 731.0,250.7 737.9,250.7 744.6,250.7"/>
+<text x="880" y="36" text-anchor="end" fill="#1f77b4" font-weight="bold">Höhe (m)</text>
+</svg>

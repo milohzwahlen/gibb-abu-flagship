@@ -1,0 +1,64 @@
+<!doctype html><html lang='de'><meta charset='utf-8'><title>Flugauswertung</title><style>body{font-family:sans-serif;max-width:960px;margin:2em auto;padding:0 1em;background:#fff;color:#111}table{border-collapse:collapse}td{border:1px solid #ccc;padding:3px 8px}tr:first-child td{font-weight:bold;background:#f4f4f4}</style>
+<h1>Flugauswertung</h1>
+<p>Quelle: `2026-12-05-flights.log`, `2026-12-06-flights.log`</p>
+<p>Erstellt mit `tools/flight_analysis.py`. Flug = scharfgeschaltete Phase von mindestens 10 s. Die Zahlen zählen nur die Zeit **in der Luft**: vom Wurf (erste Drehung schneller als 45 °/s) bis das Flugzeug ruhig liegt (alle Drehraten unter 8 °/s während 1.5 s). Die Grafiken zeigen den ganzen Flug vom Gasgeben bis zum Entschärfen, Wurf und Landung / Aufprall sind gestrichelt markiert.</p>
+<h2>Flüge</h2>
+<table>
+<tr><td>#</td><td>Flug</td><td>Log</td><td>Flugzeit (s)</td><td>Max. Höhe (m)</td><td>Max. Geschw. (m/s)</td><td>Max. Distanz (m)</td><td>GPS-Strecke (m)</td><td>GPS-Fix %</td><td>Stabilisierung %</td></tr>
+<tr><td>1</td><td>flight 1 stab off</td><td>2026-12-05-flights</td><td>1.8</td><td>0.4</td><td>8.3</td><td>6.6</td><td>7</td><td>100</td><td>0</td></tr>
+<tr><td>2</td><td>flight 2 stab off</td><td>2026-12-06-flights</td><td>3.3</td><td>2.3</td><td>6.9</td><td>3.9</td><td>8</td><td>100</td><td>0</td></tr>
+<tr><td>3</td><td>flight 3 stab off</td><td>2026-12-06-flights</td><td>2.4</td><td>4.0</td><td>5.8</td><td>6.3</td><td>8</td><td>100</td><td>0</td></tr>
+</table>
+<h2>Funk im Flug</h2>
+<table>
+<tr><td>#</td><td>Flug</td><td>Telemetrie-Verlust %</td><td>Längste Lücke (s)</td><td>Steuerpaket-Verlust %</td><td>RSSI min. (dBm)</td><td>RSSI Mittel (dBm)</td></tr>
+<tr><td>1</td><td>flight 1 stab off</td><td>0.0</td><td>0.1</td><td>0.0</td><td>-66</td><td>-46</td></tr>
+<tr><td>2</td><td>flight 2 stab off</td><td>0.0</td><td>0.1</td><td>0.4</td><td>-61</td><td>-46</td></tr>
+<tr><td>3</td><td>flight 3 stab off</td><td>0.0</td><td>0.1</td><td>0.0</td><td>-63</td><td>-54</td></tr>
+</table>
+<h2>Stabilität mit und ohne Stabilisierung (alle Flüge)</h2>
+<table>
+<tr><td>Daten</td><td>Sekunden</td><td>Rollwinkel Std.-Abw. (°)</td><td>Nickwinkel Std.-Abw. (°)</td><td>Rollrate RMS (°/s)</td><td>Nickrate RMS (°/s)</td></tr>
+<tr><td>Stabilisierung AUS – alle</td><td>8</td><td>77.3</td><td>45.6</td><td>68.4</td><td>158.1</td></tr>
+<tr><td>Stabilisierung EIN – alle</td><td>0</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td>Stabilisierung AUS – Knüppel in der Mitte</td><td>4</td><td>49.0</td><td>35.4</td><td>81.2</td><td>113.7</td></tr>
+<tr><td>Stabilisierung EIN – Knüppel in der Mitte</td><td>0</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+</table>
+<p>Std.-Abw. = Standardabweichung: wie stark der Winkel um seinen Mittelwert schwankt. RMS = typische Grösse der Drehrate. Tiefer = ruhigerer Flug. «Knüppel in der Mitte» verwendet nur Momente ohne Steuereingabe des Piloten (|Knüppel| &lt; 50 von 1000) – das ist der faire Vergleich.</p>
+<p><img src="stability-comparison.svg" style="max-width:100%"></p>
+<h2>Flug 1: flight 1 stab off</h2>
+<p><img src="flight-1-attitude.svg" style="max-width:100%"></p>
+<p><img src="flight-1-rates.svg" style="max-width:100%"></p>
+<p><img src="flight-1-elevator.svg" style="max-width:100%"></p>
+<p><img src="flight-1-rudder.svg" style="max-width:100%"></p>
+<p><img src="flight-1-altitude.svg" style="max-width:100%"></p>
+<p><img src="flight-1-speed.svg" style="max-width:100%"></p>
+<p><img src="flight-1-distance.svg" style="max-width:100%"></p>
+<p><img src="flight-1-rssi.svg" style="max-width:100%"></p>
+<p><img src="flight-1-packet-loss.svg" style="max-width:100%"></p>
+<p><img src="flight-1-throttle.svg" style="max-width:100%"></p>
+<p><img src="flight-1-track.svg" style="max-width:100%"></p>
+<h2>Flug 2: flight 2 stab off</h2>
+<p><img src="flight-2-attitude.svg" style="max-width:100%"></p>
+<p><img src="flight-2-rates.svg" style="max-width:100%"></p>
+<p><img src="flight-2-elevator.svg" style="max-width:100%"></p>
+<p><img src="flight-2-rudder.svg" style="max-width:100%"></p>
+<p><img src="flight-2-altitude.svg" style="max-width:100%"></p>
+<p><img src="flight-2-speed.svg" style="max-width:100%"></p>
+<p><img src="flight-2-distance.svg" style="max-width:100%"></p>
+<p><img src="flight-2-rssi.svg" style="max-width:100%"></p>
+<p><img src="flight-2-packet-loss.svg" style="max-width:100%"></p>
+<p><img src="flight-2-throttle.svg" style="max-width:100%"></p>
+<p><img src="flight-2-track.svg" style="max-width:100%"></p>
+<h2>Flug 3: flight 3 stab off</h2>
+<p><img src="flight-3-attitude.svg" style="max-width:100%"></p>
+<p><img src="flight-3-rates.svg" style="max-width:100%"></p>
+<p><img src="flight-3-elevator.svg" style="max-width:100%"></p>
+<p><img src="flight-3-rudder.svg" style="max-width:100%"></p>
+<p><img src="flight-3-altitude.svg" style="max-width:100%"></p>
+<p><img src="flight-3-speed.svg" style="max-width:100%"></p>
+<p><img src="flight-3-distance.svg" style="max-width:100%"></p>
+<p><img src="flight-3-rssi.svg" style="max-width:100%"></p>
+<p><img src="flight-3-packet-loss.svg" style="max-width:100%"></p>
+<p><img src="flight-3-throttle.svg" style="max-width:100%"></p>
+<p><img src="flight-3-track.svg" style="max-width:100%"></p>

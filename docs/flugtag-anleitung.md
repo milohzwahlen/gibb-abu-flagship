@@ -116,7 +116,9 @@ Markierung tippen.
    ```
    python3 tools/flight_analysis_all.py
    ```
-   Ergebnis: `data/flights/gesamtauswertung/index.html`.
+   Ergebnis: `data/flights/gesamtauswertung/index.html`. Nach Commit und Push auf
+   `main` erscheint die Gesamtauswertung automatisch online (GitHub Pages):
+   https://milohzwahlen.github.io/gibb-abu-flagship/
 4. Im Browser öffnen: `data/flights/2026-12-05-flights/index.html`.
    Flugzeit und Tabellen zählen nur die Zeit in der Luft (Wurf bis das Flugzeug ruhig
    liegt); die Grafiken zeigen Wurf und Landung / Aufprall als gestrichelte Linien.

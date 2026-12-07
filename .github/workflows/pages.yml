@@ -1,0 +1,43 @@
+# Publishes the combined flight analysis (data/flights/gesamtauswertung/) as a
+# website on GitHub Pages, so the documentation can link to it:
+#   https://milohzwahlen.github.io/gibb-abu-flagship/
+# The page is NOT generated here: run `python3 tools/flight_analysis_all.py` on the
+# laptop and commit the result. This workflow only copies the committed folder.
+# One-time setup on GitHub: Settings -> Pages -> Source: "GitHub Actions".
+
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/flights/gesamtauswertung/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch: # manual start: Actions -> Pages -> "Run workflow"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: data/flights/gesamtauswertung
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -24,3 +24,4 @@ session (date, what, who checked it).
 | 3 Dec 2026 | Claude Code | Flight analysis tool `tools/flight_analysis.py` (tables + SVG graphs) with tests, P1 flight guide extended, schedule updated | Miloh (pending: real flight log) |
 | 3 Dec 2026 | Claude Code | ADR-017 (weight 261 g, insurance, SMV code of good practice) documented, analysis output translated to German, German flight-day guide `docs/flugtag-anleitung.md` | Miloh (decisions: insurance, language) |
 | 6 Dec 2026 | Claude Code | Combined analysis over several flight logs (`flight_analysis_all.py`), airborne-time detection, evaluated flights 1–3 (crash causes as hypotheses) | Miloh (flights flown by Miloh + Ben; interpretation to review) |
+| 7 Dec 2026 | Claude Code | Evaluated flights 4 and 5, GitHub Pages workflow for the combined analysis (ADR-018), documentation update | Miloh (flights flown by Miloh + Ben; interpretation to review) |

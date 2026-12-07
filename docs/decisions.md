@@ -359,3 +359,25 @@ as possible.
   housing with electronics → 261 g) and this decision are a finding of goal 6
   (mass / aerodynamics) and of the project management.
 
+## ADR-018 – Publish the combined flight analysis on GitHub Pages
+
+*7 Dec 2026*
+
+**Context:** The printed VA documentation can only show a selection of the graphs.
+The complete raw analysis (`data/flights/gesamtauswertung/index.html`: all flights,
+all graphs, CSV data) should be reachable through a link in the documentation.
+
+**Decision:** A GitHub Actions workflow (`.github/workflows/pages.yml`) publishes the
+committed folder `data/flights/gesamtauswertung/` unchanged on GitHub Pages:
+https://milohzwahlen.github.io/gibb-abu-flagship/. It runs on every push to `main` that changes the folder, or by hand.
+
+**Why:**
+- The repository is public anyway; Pages costs nothing and needs no extra server.
+- The page is a plain HTML file with SVG graphs (no build step), so publishing is a
+  copy. The analysis is still made on the laptop and committed, so the published page
+  is exactly the committed evidence.
+
+**Consequences:**
+- One-time setup on GitHub: *Settings → Pages → Source: GitHub Actions*.
+- A new analysis appears online only after commit and push.
+- The flight logs on the page contain GPS positions of the flying field (public).
